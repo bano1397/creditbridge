@@ -15,10 +15,13 @@
     "check": "node scripts/build-all.mjs --check",
     "test": "node --test \"tests/unit/*.test.mjs\" \"tests/integration/*.test.mjs\" \"tests/privacy/*.test.mjs\" \"tests/security/*.test.mjs\" \"tests/protocol/*.test.mjs\"",
     "serve": "node scripts/serve-all.mjs",
-    "test:e2e": "node --test \"tests/e2e/*.test.mjs\""
+    "test:e2e": "node --test \"tests/e2e/*.test.mjs\"",
+    "build:prod": "node scripts/sync.mjs --env prod && node scripts/build-all.mjs",
+    "deploy": "npm run build:prod && node scripts/deploy.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
-    "playwright": "^1.65.2"
+    "playwright": "^1.65.2",
+    "wrangler": "^4.171.0"
   }
 }

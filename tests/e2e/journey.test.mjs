@@ -5,8 +5,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
-const PLANNER = "http://127.0.0.1:8080/";
-const DESKS = { aldermoor: "http://localhost:8081/", brightwater: "http://[::1]:8082/", larchfield: "http://localhost:8083/" };
+const LIVE = process.env.CB_ENV === "prod";
+const PLANNER = LIVE ? "https://creditbridge-planner.pages.dev/" : "http://127.0.0.1:8080/";
+const DESKS = LIVE
+  ? { aldermoor: "https://aldermoor-transfer-desk.pages.dev/", brightwater: "https://brightwater-transfer-desk.pages.dev/", larchfield: "https://larchfield-transfer-desk.pages.dev/" }
+  : { aldermoor: "http://localhost:8081/", brightwater: "http://[::1]:8082/", larchfield: "http://localhost:8083/" };
 const ART = new URL("./.artifacts/", import.meta.url).pathname;
 
 let browser;

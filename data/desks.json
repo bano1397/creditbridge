@@ -12,7 +12,8 @@
       "color": "#1f3a8a",
       "accent": "#b45309",
       "local": "http://localhost:8081",
-      "tagline": "A selective research university."
+      "tagline": "A selective research university.",
+      "prod": "https://aldermoor-transfer-desk.pages.dev"
     },
     {
       "slug": "brightwater",
@@ -22,7 +23,8 @@
       "color": "#0f5e57",
       "accent": "#0369a1",
       "local": "http://[::1]:8082",
-      "tagline": "Computing, science and engineering."
+      "tagline": "Computing, science and engineering.",
+      "prod": "https://brightwater-transfer-desk.pages.dev"
     },
     {
       "slug": "larchfield",
@@ -32,10 +34,12 @@
       "color": "#7a2e4f",
       "accent": "#4d7c0f",
       "local": "http://localhost:8083",
-      "tagline": "A teaching-focused college."
+      "tagline": "A teaching-focused college.",
+      "prod": "https://larchfield-transfer-desk.pages.dev"
     }
   ],
   "planner": {
-    "local": "http://127.0.0.1:8080"
+    "local": "http://127.0.0.1:8080",
+    "prod": "https://creditbridge-planner.pages.dev"
   }
 }
