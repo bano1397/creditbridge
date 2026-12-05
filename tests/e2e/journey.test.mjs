@@ -82,3 +82,31 @@ test("published agent files and policies carry CORS for other origins", async ()
     assert.equal(r.headers.get("x-content-type-options"), "nosniff", u);
   }
 });
+
+test("results: recomputed assessments, ranking, disagreements and the evidence drawer", async () => {
+  const { page, errors } = await open(PLANNER);
+  await page.click("#load-sample");
+  // Drive the same path the consent card takes, without a model: record consent, then recompute from each policy.json.
+  await page.evaluate(async () => {
+    const { App } = await import("/js/planner.js");
+    const { DESKS } = await import("/js/desks.js");
+    for (const d of DESKS) { App.page.recordConsent(new URL(d.origin).host, "allow"); App.page.status.set(d.slug, { state: "waiting", detail: "" }); }
+    for (const d of DESKS) await App.page.recompute(d.slug);
+  });
+  await page.locator(".summary-card").nth(2).waitFor();
+  const cards = await page.locator(".summary-card .big").allInnerTexts();
+  assert.deepEqual(cards.sort(), ["30 credits", "45 credits", "57 credits"]);
+  assert.match(await page.locator(".pathways li.best").innerText(), /Larchfield College 57 credits/);
+  assert.ok(await page.locator(".disagreements details").count() > 0);
+  await page.locator("tr", { has: page.locator("th", { hasText: "PHYS101" }) }).locator(".cell-btn").first().click();
+  await page.locator("#evidence[open]").waitFor();
+  const ev = await page.locator("#evidence-body").innerText();
+  assert.match(ev, /PHYS101/);
+  assert.match(ev, /ALD-3\.4/);
+  await page.screenshot({ path: `${ART}evidence-drawer.png` });
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#evidence[open]").count(), 0);
+  await page.locator("#results").screenshot({ path: `${ART}results.png` });
+  assert.deepEqual(errors, []);
+  await page.close();
+});

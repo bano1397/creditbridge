@@ -77,12 +77,27 @@ function renderResults() {
     }
     parts.push(cards);
     const comp = page.comparison();
+    if (comp.pathways.length > 1) {
+      parts.push(el("h3", null, "Which institution keeps the most credit"));
+      const ol = el("ol", "pathways");
+      for (const p of comp.pathways) {
+        const li = el("li", p.rank === 1 ? "best" : "");
+        li.append(el("strong", null, p.institution), el("span", null, ` ${p.credits_granted} credits`),
+          el("span", "muted", p.to_review.length ? ` · ask the registrar about ${p.to_review.join(", ")}` : " · nothing left to review"));
+        ol.append(li);
+      }
+      parts.push(ol);
+    }
     if (comp.disagreements.length) {
       parts.push(el("h3", null, `Where they disagree (${comp.disagreements.length} courses)`));
       const dl = el("div", "disagreements");
       for (const d of comp.disagreements) {
         const det = el("details"); det.append(el("summary", "mono", d.code));
-        const ul = el("ul"); for (const v of d.views) ul.append(el("li", null, v)); det.append(ul); dl.append(det);
+        const ul = el("ul"); for (const v of d.views) ul.append(el("li", null, v)); det.append(ul);
+        const ask = el("button", "link-btn", "Ask the advisor to explain this");
+        ask.type = "button";
+        ask.addEventListener("click", () => askAdvisor(`Why do the institutions disagree about ${d.code}? Use get_comparison and quote the clauses.`));
+        det.append(ask); dl.append(det);
       }
       parts.push(dl);
     }
@@ -97,16 +112,42 @@ function renderResults() {
       const th = el("th", "mono", `${c.code} (${c.grade})`); th.scope = "row"; tr.append(th);
       for (const [, r] of done) {
         const o = r.outcomes.find((x) => x.code === c.code);
-        const td = el("td", `cell ${o.outcome}`, o.outcome === "direct" ? o.equivalent : LABEL[o.outcome]);
-        td.title = o.reason;
-        td.append(el("span", "clause", o.clauses.join(" ")));
-        tr.append(td);
+        const td = el("td", `cell ${o.outcome}`);
+        const btn = el("button", "cell-btn", o.outcome === "direct" ? o.equivalent : LABEL[o.outcome]);
+        btn.type = "button";
+        btn.setAttribute("aria-label", `${c.code} at ${r.institution.name}: ${LABEL[o.outcome] ?? o.outcome}. Show evidence`);
+        btn.append(el("span", "clause", o.clauses.join(" ")));
+        btn.addEventListener("click", () => showEvidence(c, r, o));
+        td.append(btn); tr.append(td);
       }
       table.tBodies[0].append(tr);
     }
     const scroll = el("div", "table-scroll"); scroll.append(table); parts.push(scroll);
   }
   box.replaceChildren(...parts);
+}
+
+function showEvidence(course, r, o) {
+  const dlg = $("#evidence");
+  const body = el("div");
+  body.append(el("p", "muted", r.institution.name), el("h3", "mono", `${course.code} · grade ${course.grade}`),
+    el("p", `cell ${o.outcome} pill`, o.outcome === "direct" ? `Counts as ${o.equivalent}` : LABEL[o.outcome]),
+    el("p", null, o.reason));
+  for (const ev of o.evidence || []) {
+    const q = el("blockquote"); q.append(el("strong", "mono", ev.id), el("span", null, ` ${ev.text ?? "Clause text not published."}`)); body.append(q);
+  }
+  body.append(el("p", "muted small", "Taken from the institution's published policy.json and recomputed in this browser. Preliminary, not an official decision."));
+  $("#evidence-body").replaceChildren(body);
+  dlg.showModal();
+}
+
+function askAdvisor(text) {
+  const input = document.querySelector("#ns-input");
+  if (!input) return;
+  input.value = text;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  document.querySelector("#assistant").scrollIntoView({ behavior: "smooth", block: "start" });
+  input.focus();
 }
 
 function render() { renderTranscript(); renderDesks(); renderShare(); renderResults(); }

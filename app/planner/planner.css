@@ -32,3 +32,16 @@ tr.disagree th[scope=row] { box-shadow: inset 4px 0 0 #f59e0b; }
 .disagreements details { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
 .how { display: grid; gap: 10px; }
 @media (max-width: 800px) { .assistant-panels { grid-template-columns: 1fr !important; } }
+
+.pathways { padding-left: 1.4rem; display: grid; gap: .4rem; }
+.pathways li.best strong::after { content: " · most credit"; color: var(--ok, #15803d); font-weight: 600; font-size: .85em; }
+.link-btn { background: none; border: 0; padding: .4rem 0; color: var(--primary, #1d4ed8); text-decoration: underline; cursor: pointer; font: inherit; }
+.cell-btn { all: unset; cursor: pointer; display: block; width: 100%; border-radius: 4px; }
+.cell-btn:focus-visible { outline: 2px solid var(--primary, #1d4ed8); outline-offset: 2px; }
+.cell-btn:hover { text-decoration: underline; }
+#evidence { max-width: min(560px, 92vw); border: 1px solid #d4d4d8; border-radius: 12px; padding: 1.2rem 1.4rem; }
+#evidence::backdrop { background: rgb(15 23 42 / .45); }
+#evidence .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+#evidence blockquote { margin: .6rem 0; padding: .6rem .8rem; border-left: 3px solid var(--primary, #1d4ed8); background: #f8fafc; }
+#evidence .pill { display: inline-block; padding: .15rem .6rem; border-radius: 999px; }
+.small { font-size: .85rem; }
