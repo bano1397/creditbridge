@@ -1,0 +1,92 @@
+# Test report
+
+Run on 5 December 2026, macOS, Node v24.23.0, Playwright 1.65.2 (Chromium), against the local four-origin setup (`npm run serve`).
+
+**Result: 55 of 55 passed, 0 failed.**
+
+The browser and accessibility tests (12) were also run against the live sites with `CB_ENV=prod`: 12 of 12 passed.
+
+## Every test that ran
+
+- no WCAG A/AA violations on http://127.0.0.1:8080/
+- no WCAG A/AA violations on http://localhost:8081/
+- no WCAG A/AA violations on http://[::1]:8082/
+- no WCAG A/AA violations on http://localhost:8083/
+- planner: sample transcript, desk choice and an identity-free share preview
+- planner: a bad upload shows an error and keeps the page usable
+- planner: mobile layout has no horizontal overflow
+- desk aldermoor: renders its policy and runs the course check locally
+- desk brightwater: renders its policy and runs the course check locally
+- desk larchfield: renders its policy and runs the course check locally
+- published agent files and policies carry CORS for other origins
+- results: recomputed assessments, ranking, disagreements and the evidence drawer
+- aldermoor: answer_text is built only from the policy result and starts with the totals line
+- brightwater: answer_text is built only from the policy result and starts with the totals line
+- larchfield: answer_text is built only from the policy result and starts with the totals line
+- prepare lists only selected desks with the canonical request
+- at most three institutions can be selected; unknown slugs ignored
+- parseTotals reads desk lines, including model-reformatted ones
+- no recompute without consent; mismatch detected and request tampering flagged
+- a policy for a different institution is refused
+- review request is simulated and needs an assessment first
+- the request shared with institutions contains no identity fields
+- the share preview and the request use one function
+- the transcript summary given to agents omits the student's identity
+- published files contain no transcript identity or secrets
+- the unmodified planner network builds
+- invalid network: unparseable HOCON is refused
+- invalid network: a missing tool reference is refused
+- denied origin: a partner outside allowed_peers is refused at build time
+- denied origin: the runtime refuses any origin not in the closed peer list
+- cycle: the runtime refuses a call already in the chain
+- over budget: partner calls, repeat calls, agent calls and the deadline are enforced
+- malformed transcripts are refused without changing state
+- long text fields are truncated and HTML is kept as plain text data
+- CSV parsing: header check, formula-like cells stay inert strings, size limit
+- normaliseCode handles case, spaces and dashes
+- normaliseGrade maps letters to points and pass/fail
+- demo transcript is 20 courses and 60 credits
+- buildRequest round-trips through parseRequest
+- parseRequest tolerates model reformatting and reports junk
+- min grade rule: C- fails at Aldermoor (min C), passes at Brightwater (min C-)
+- pass/fail rule differs by institution
+- failed courses never transfer
+- lab requirement: lecture-only physics is rejected at Aldermoor only
+- unlisted course is uncertain, never guessed from its title
+- unknown grade is uncertain
+- duplicate course is assessed once
+- credit cap is never exceeded and is cited
+- every outcome with a clause cites a clause that exists, with its text
+- demo fixture totals (regression)
+- evaluation is deterministic
+- disagreements found with each institution's reason; at least 3
+- pathways ranked by credits then uncertainty
+- verifyReported flags mismatches and accepts matches
+- validatePolicy rejects malformed policies
+
+## Small-model answer fidelity
+
+`node scripts/agent-fidelity.mjs llama3.2:latest 3` sends each desk agent's real instructions and a real tool result to a local 3-billion-parameter model (Ollama) and checks the answer.
+
+| Version | Correct answers |
+|---|---|
+| Agent writes its own summary from the tool's JSON | 6 of 9 (Aldermoor dropped its totals line 3 times) |
+| Agent relays the tool's pre-written `answer_text` | **9 of 9** |
+
+"Correct" means the totals line is present and first, and the answer does not falsely claim the assessment failed.
+
+## Manual end-to-end run (local, 5 December 2026)
+
+Chrome, local four origins, Ollama `llama3.2:latest`:
+
+- The consent card showed the exact request.
+- Aldermoor and Brightwater were allowed, and Larchfield was declined.
+- Aldermoor returned 30 credits and Brightwater 45; both were verified against their published policies.
+- Larchfield was shown as "not asked", and its server log has no request after the decline.
+- 9 disagreements were shown.
+- The run took about 41 seconds including consent clicks.
+- Desk server logs show 0 Authorization headers, 0 cookies and no identity strings.
+
+## Not yet run
+
+- A full live journey on the deployed sites with a hosted free model (needs a free key entered by the user).
