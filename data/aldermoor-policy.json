@@ -1,0 +1,214 @@
+{
+  "institution": {
+    "id": "ALD",
+    "name": "Aldermoor University",
+    "fictional": true,
+    "summary": "A selective research university with strict transfer rules."
+  },
+  "version": "2026-1",
+  "effective": "2026-09-01",
+  "notice": "Fictional institution and policy for demonstration. Not a real transfer decision.",
+  "rules": {
+    "min_grade": "C",
+    "accept_pass_fail": false,
+    "max_transfer_credits": 30,
+    "clause_min_grade": "ALD-3.2",
+    "clause_pass_fail": "ALD-3.3",
+    "clause_cap": "ALD-4.1",
+    "clause_unlisted": "ALD-5.1",
+    "clause_failed": "ALD-3.1",
+    "clause_lab": "ALD-3.4"
+  },
+  "clauses": [
+    {
+      "id": "ALD-2.1",
+      "text": "Courses listed in the Westmere articulation table transfer as the Aldermoor course shown."
+    },
+    {
+      "id": "ALD-2.2",
+      "text": "Courses listed as elective transfer as general elective credit and do not satisfy major requirements."
+    },
+    {
+      "id": "ALD-2.3",
+      "text": "Physical activity and wellness courses are not accepted for transfer credit."
+    },
+    {
+      "id": "ALD-3.1",
+      "text": "Courses with a failing grade are not accepted."
+    },
+    {
+      "id": "ALD-3.2",
+      "text": "A minimum grade of C (2.0) is required in each course accepted for transfer."
+    },
+    {
+      "id": "ALD-3.3",
+      "text": "Courses graded pass/fail are not accepted for transfer credit."
+    },
+    {
+      "id": "ALD-3.4",
+      "text": "Laboratory science courses transfer only if the original course included a laboratory component."
+    },
+    {
+      "id": "ALD-4.1",
+      "text": "No more than 30 transfer credits may be applied to an Aldermoor degree."
+    },
+    {
+      "id": "ALD-5.1",
+      "text": "Courses not in the articulation table require a syllabus review by the Registrar before any credit is awarded."
+    }
+  ],
+  "articulation": {
+    "WMC": {
+      "ENG101": {
+        "title": "Composition I",
+        "credits": 3,
+        "type": "direct",
+        "clause": "ALD-2.1",
+        "source_has_lab": false,
+        "equivalent": "WRIT 101"
+      },
+      "ENG102": {
+        "title": "Composition II",
+        "credits": 3,
+        "type": "direct",
+        "clause": "ALD-2.1",
+        "source_has_lab": false,
+        "equivalent": "WRIT 102"
+      },
+      "MATH140": {
+        "title": "Precalculus",
+        "credits": 3,
+        "type": "direct",
+        "clause": "ALD-2.1",
+        "source_has_lab": false,
+        "equivalent": "MATH 105"
+      },
+      "MATH151": {
+        "title": "Calculus I",
+        "credits": 3,
+        "type": "direct",
+        "clause": "ALD-2.1",
+        "source_has_lab": false,
+        "equivalent": "MATH 121"
+      },
+      "MATH152": {
+        "title": "Calculus II",
+        "credits": 3,
+        "type": "direct",
+        "clause": "ALD-2.1",
+        "source_has_lab": false,
+        "equivalent": "MATH 122"
+      },
+      "CS110": {
+        "title": "Introduction to Programming",
+        "credits": 3,
+        "type": "direct",
+        "clause": "ALD-2.1",
+        "source_has_lab": false,
+        "equivalent": "COMP 110"
+      },
+      "CS120": {
+        "title": "Data Structures",
+        "credits": 3,
+        "type": "direct",
+        "clause": "ALD-2.1",
+        "source_has_lab": false,
+        "equivalent": "COMP 210"
+      },
+      "CS210": {
+        "title": "Computer Organization",
+        "credits": 3,
+        "type": "direct",
+        "clause": "ALD-2.1",
+        "source_has_lab": false,
+        "equivalent": "COMP 220"
+      },
+      "CS230": {
+        "title": "Web Development",
+        "credits": 3,
+        "type": "elective",
+        "clause": "ALD-2.2",
+        "source_has_lab": false
+      },
+      "PHYS101": {
+        "title": "Physics I",
+        "credits": 3,
+        "type": "direct",
+        "clause": "ALD-2.1",
+        "source_has_lab": false,
+        "equivalent": "PHYS 111",
+        "lab_required": true
+      },
+      "CHEM101": {
+        "title": "General Chemistry I",
+        "credits": 3,
+        "type": "direct",
+        "clause": "ALD-2.1",
+        "source_has_lab": true,
+        "equivalent": "CHEM 101",
+        "lab_required": true
+      },
+      "BIO100": {
+        "title": "Biology for Non-majors",
+        "credits": 3,
+        "type": "elective",
+        "clause": "ALD-2.2",
+        "source_has_lab": false
+      },
+      "HIST110": {
+        "title": "World History",
+        "credits": 3,
+        "type": "direct",
+        "clause": "ALD-2.1",
+        "source_has_lab": false,
+        "equivalent": "HIST 120"
+      },
+      "PSY101": {
+        "title": "Introduction to Psychology",
+        "credits": 3,
+        "type": "direct",
+        "clause": "ALD-2.1",
+        "source_has_lab": false,
+        "equivalent": "PSYC 100"
+      },
+      "ECON101": {
+        "title": "Principles of Microeconomics",
+        "credits": 3,
+        "type": "direct",
+        "clause": "ALD-2.1",
+        "source_has_lab": false,
+        "equivalent": "ECON 101"
+      },
+      "STAT200": {
+        "title": "Introductory Statistics",
+        "credits": 3,
+        "type": "direct",
+        "clause": "ALD-2.1",
+        "source_has_lab": false,
+        "equivalent": "STAT 150"
+      },
+      "COMM105": {
+        "title": "Public Speaking",
+        "credits": 3,
+        "type": "elective",
+        "clause": "ALD-2.2",
+        "source_has_lab": false
+      },
+      "ART120": {
+        "title": "Digital Photography",
+        "credits": 3,
+        "type": "elective",
+        "clause": "ALD-2.2",
+        "source_has_lab": false
+      },
+      "PE105": {
+        "title": "Fitness and Wellness",
+        "credits": 3,
+        "type": "none",
+        "clause": "ALD-2.3",
+        "source_has_lab": false,
+        "note": "Physical activity courses are not accepted."
+      }
+    }
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "demo": true,
+  "note": "Demonstration data. Fictional student and institution.",
+  "student": {
+    "name": "Demo Student",
+    "student_id": "WMC-000000",
+    "date_of_birth": "2005-01-01"
+  },
+  "source": "WMC",
+  "courses": [
+    {
+      "code": "ENG101",
+      "title": "Composition I",
+      "credits": 3,
+      "grade": "A-",
+      "term": "Fall 2024",
+      "description": "Academic reading, writing and argument."
+    },
+    {
+      "code": "ENG102",
+      "title": "Composition II",
+      "credits": 3,
+      "grade": "B+",
+      "term": "Fall 2024",
+      "description": "Research writing and source evaluation."
+    },
+    {
+      "code": "MATH140",
+      "title": "Precalculus",
+      "credits": 3,
+      "grade": "C",
+      "term": "Fall 2024",
+      "description": "Functions, trigonometry and analytic geometry."
+    },
+    {
+      "code": "MATH151",
+      "title": "Calculus I",
+      "credits": 3,
+      "grade": "B",
+      "term": "Fall 2024",
+      "description": "Limits, derivatives and their applications."
+    },
+    {
+      "code": "MATH152",
+      "title": "Calculus II",
+      "credits": 3,
+      "grade": "C-",
+      "term": "Fall 2024",
+      "description": "Integration techniques, sequences and series."
+    },
+    {
+      "code": "CS110",
+      "title": "Introduction to Programming",
+      "credits": 3,
+      "grade": "A",
+      "term": "Spring 2025",
+      "description": "Variables, control flow, functions and testing in Python."
+    },
+    {
+      "code": "CS120",
+      "title": "Data Structures",
+      "credits": 3,
+      "grade": "B+",
+      "term": "Spring 2025",
+      "description": "Lists, stacks, queues, trees, hashing and complexity."
+    },
+    {
+      "code": "CS210",
+      "title": "Computer Organization",
+      "credits": 3,
+      "grade": "B",
+      "term": "Spring 2025",
+      "description": "Data representation, assembly language and processor design."
+    },
+    {
+      "code": "CS230",
+      "title": "Web Development",
+      "credits": 3,
+      "grade": "A",
+      "term": "Spring 2025",
+      "description": "HTML, CSS, JavaScript and accessible interface design."
+    },
+    {
+      "code": "PHYS101",
+      "title": "Physics I",
+      "credits": 3,
+      "grade": "B",
+      "term": "Spring 2025",
+      "description": "Mechanics and energy. Lecture only, no laboratory."
+    },
+    {
+      "code": "CHEM101",
+      "title": "General Chemistry I",
+      "credits": 3,
+      "grade": "B-",
+      "term": "Fall 2025",
+      "description": "Atomic structure, bonding and reactions, with weekly laboratory."
+    },
+    {
+      "code": "BIO100",
+      "title": "Biology for Non-majors",
+      "credits": 3,
+      "grade": "P",
+      "term": "Fall 2025",
+      "description": "Cells, genetics and ecology for general education."
+    },
+    {
+      "code": "HIST110",
+      "title": "World History",
+      "credits": 3,
+      "grade": "B",
+      "term": "Fall 2025",
+      "description": "Global history from 1500 to the present."
+    },
+    {
+      "code": "PSY101",
+      "title": "Introduction to Psychology",
+      "credits": 3,
+      "grade": "A-",
+      "term": "Fall 2025",
+      "description": "Perception, learning, memory and behaviour."
+    },
+    {
+      "code": "ECON101",
+      "title": "Principles of Microeconomics",
+      "credits": 3,
+      "grade": "C+",
+      "term": "Fall 2025",
+      "description": "Markets, prices and consumer and firm behaviour."
+    },
+    {
+      "code": "STAT200",
+      "title": "Introductory Statistics",
+      "credits": 3,
+      "grade": "B",
+      "term": "Spring 2026",
+      "description": "Descriptive statistics, probability and inference."
+    },
+    {
+      "code": "COMM105",
+      "title": "Public Speaking",
+      "credits": 3,
+      "grade": "A",
+      "term": "Spring 2026",
+      "description": "Preparing and delivering informative and persuasive talks."
+    },
+    {
+      "code": "ART120",
+      "title": "Digital Photography",
+      "credits": 3,
+      "grade": "A",
+      "term": "Spring 2026",
+      "description": "Camera technique, editing and visual composition."
+    },
+    {
+      "code": "PE105",
+      "title": "Fitness and Wellness",
+      "credits": 3,
+      "grade": "A",
+      "term": "Spring 2026",
+      "description": "Personal fitness planning and activity."
+    },
+    {
+      "code": "CS295",
+      "title": "Special Topics: Game Design",
+      "credits": 3,
+      "grade": "B+",
+      "term": "Spring 2026",
+      "description": "Game mechanics, prototyping and playtesting."
+    }
+  ]
+}

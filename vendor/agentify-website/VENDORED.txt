@@ -1,0 +1,1 @@
+Copied from cognizant-ai-labs/agentic-web commit ffae6f2 (4 Dec 2026), unchanged.

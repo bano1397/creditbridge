@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CreditBridge · Your academic credits shouldn't get lost when you move</title>
+  <meta name="description" content="CreditBridge asks each institution's own transfer desk how your courses would transfer, then compares the answers against their published policies. Open agentic website.">
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assistant.css">
+  <script type="module" src="js/ui.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <div class="demo-banner" role="note">Demonstration: all institutions are fictional and the sample transcript is made up. Results are preliminary, never an official decision.</div>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="wordmark" href="./"><span class="crest" aria-hidden="true">CB</span>CreditBridge</a>
+      <nav aria-label="Main"><a href="#start">Transcript</a><a href="#choose">Institutions</a><a href="#results">Results</a><a href="#assistant">Advisor</a><a href="#how">How it works</a></nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero wrap">
+      <p class="eyebrow">Open agentic website · credit transfer</p>
+      <h1>Your academic credits shouldn't get lost when you move.</h1>
+      <p class="lead">CreditBridge asks each institution's <em>own</em> transfer desk how your courses would count, then checks every answer against that institution's published policy. Your transcript stays in this browser; only course codes and grades are shared, and only after you agree.</p>
+    </section>
+
+    <section id="start" class="wrap step">
+      <p class="step-num">Step 1</p>
+      <h2>Your transcript</h2>
+      <div class="row">
+        <button class="btn" id="load-sample" type="button">Use the sample transcript</button>
+        <label class="btn btn-ghost file-btn">Upload JSON or CSV<input id="upload" type="file" accept=".json,.csv,application/json,text/csv" class="sr-only"></label>
+      </div>
+      <p id="upload-error" class="error" hidden></p>
+      <div id="transcript" class="transcript" aria-live="polite"><p class="muted empty">No transcript yet. The sample has 20 courses (60 credits) from Westmere Community College, a fictional college.</p></div>
+    </section>
+
+    <section id="choose" class="wrap step">
+      <p class="step-num">Step 2</p>
+      <h2>Choose up to three institutions</h2>
+      <div id="desk-cards" class="desk-cards"></div>
+    </section>
+
+    <section id="share" class="wrap step">
+      <p class="step-num">Step 3</p>
+      <h2>Exactly what will be shared</h2>
+      <p>Each institution you allow receives only this text. No name, student ID or date of birth. Your browser will ask you before contacting each one.</p>
+      <pre id="share-preview" class="share-preview" aria-live="polite">Load a transcript first.</pre>
+      <button class="btn btn-lg" id="compare" type="button" disabled>Ask the institutions</button>
+      <p id="compare-hint" class="muted"></p>
+    </section>
+
+    <section id="results" class="wrap step">
+      <p class="step-num">Step 4</p>
+      <h2>Results</h2>
+      <div id="results-body" aria-live="polite"><p class="muted empty">Results appear here after the institutions answer.</p></div>
+    </section>
+
+    <section id="assistant" class="assistant wrap" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">CreditBridge advisor</h2>
+      <p>The advisor contacts each institution's transfer desk for you and explains the results. Ask follow-ups such as "Why did Aldermoor reject PHYS101?"</p>
+      <p class="assistant-note">Your messages and the course data the advisor reads go to the AI model provider you choose below. Choose <strong>Connect with OpenRouter</strong> for a free model, or use your own key.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <section id="how" class="wrap">
+      <h2>How it works</h2>
+      <ol class="how">
+        <li><strong>Each institution runs its own transfer desk</strong> on its own website: its own published policy, its own agent, its own rules engine.</li>
+        <li><strong>Your advisor asks them</strong> through the open agentic web: the institution's agent network is loaded by URL and runs in your browser, on your chosen AI model, after you agree.</li>
+        <li><strong>Every number is checked.</strong> CreditBridge recomputes each answer from the institution's published policy and flags any difference.</li>
+        <li><strong>You stay in charge.</strong> Only codes and grades leave, and only to institutions you allow. Anything that cannot be undone asks you first.</li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><strong>For AI agents:</strong> CreditBridge's agent network is <a href="agent-manifest.json">creditbridge_planner</a>. The institution desks are open agentic websites any site can call.</p>
+      <p class="muted">Built by Shehar Bano for the Open Agentic Web Challenge. Open source. Fictional institutions and demonstration data.</p>
+    </div>
+  </footer>
+</body>
+</html>

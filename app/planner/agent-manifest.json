@@ -1,0 +1,32 @@
+{
+  "brand": "CreditBridge",
+  "networks": [
+    {
+      "name": "creditbridge_planner",
+      "front_man": "creditbridge_advisor",
+      "hocon": "./creditbridge_planner.network.json",
+      "description": "Ask independent institutions' own transfer desks how your courses would transfer, and compare their answers. Fictional institutions; demonstration data.",
+      "tags": ["agentified-website", "creditbridge", "education", "credit-transfer"],
+      "sample_queries": [
+        "Compare my transcript with the selected institutions.",
+        "Why did Aldermoor University not recognise PHYS101?",
+        "Which institution recognises the most credits, and what would I need to retake?",
+        "Request an official review from Larchfield College.",
+        "Can you guarantee these credits will transfer?"
+      ]
+    }
+  ],
+  "llm_router": { "base_url": "https://openrouter.ai/api/v1", "mock": false, "byok_router": "https://openrouter.ai/api/v1" },
+  "allowed_peers": __DESK_ORIGINS__,
+  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "CreditBridge calls only the institution desks in allowed_peers, each after the student agrees on a card." },
+  "agent_mcp": { "protocol": "nsdeploy-agent-mcp/v1", "network": "creditbridge_planner", "front_man": "creditbridge_advisor", "available": false, "reason": "This is a static bundle; a public MCP facade requires an application host." },
+  "theme": { "primary": "#1d4ed8" },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [ { "network": "creditbridge_planner", "front_man": "creditbridge_advisor", "aliases": ["creditbridge_planner", "creditbridge_advisor"], "url": "creditbridge_planner" } ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": { "mode": "static", "self_contained_runtime": true, "browser_mock": false, "direct_byok": true, "direct_mcp_requires_cors": true, "public_mcp_facade": false },
+  "actions": { "version": 1, "module": "./site-actions.js", "bridge": "./bridge/action-bridge.html", "agentTools": ["get_transcript_summary", "prepare_requests", "get_comparison", "request_official_review"] }
+}

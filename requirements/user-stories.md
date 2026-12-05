@@ -1,0 +1,11 @@
+# User stories
+- US1 (Student): As a student planning a transfer, I want to see which of my 20 courses three institutions would likely recognise, so that I can choose where to apply. → FR2, 9, 10, 13
+- US2 (Student): As a student, I want to see exactly what will be shared and approve each institution, so that my personal data stays mine. → FR7, 8
+- US3 (Student): As a student, I want each result to quote the institution's own rule, so that I can trust it and cite it to an advisor. → FR11
+- US4 (Student): As a student, I want to see where the institutions disagree and why, so that I know which courses are at risk. → FR14
+- US5 (Student): As a student, I want courses that can't be matched marked "needs review", not guessed. → FR15
+- US6 (Student): As a student, I want to ask follow-up questions in plain English. → FR20
+- US7 (Student): As a student, I want to request an official review, but only after confirming exactly what is sent. → FR17
+- US8 (Registrar): As a registrar, I want to publish our transfer rules once so that any student's agent applies them the same way, while decisions stay ours. → FR21, 22
+- US9 (Other agentic site): As another agentic website (for example a study-abroad planner), I want to call a desk's network by URL and get a cited assessment. → FR9, FR21
+- US10 (Judge): As a judge, I want to try it with my own key or a free model in under 3 minutes and see real cross-site calls. → FR19, NFR3

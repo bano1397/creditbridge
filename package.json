@@ -1,0 +1,17 @@
+{
+  "name": "creditbridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "CreditBridge: independent university transfer desks on the open agentic web, compared for a student in their own browser.",
+  "license": "Apache-2.0",
+  "author": "Shehar Bano",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "build": "node scripts/sync.mjs && node scripts/build-all.mjs",
+    "check": "node scripts/build-all.mjs --check",
+    "test": "node --test \"tests/unit/*.test.mjs\" \"tests/integration/*.test.mjs\" \"tests/privacy/*.test.mjs\" \"tests/security/*.test.mjs\" \"tests/protocol/*.test.mjs\"",
+    "serve": "node scripts/serve-all.mjs"
+  }
+}

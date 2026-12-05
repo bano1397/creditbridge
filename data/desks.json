@@ -1,0 +1,41 @@
+{
+  "source": {
+    "id": "WMC",
+    "name": "Westmere Community College"
+  },
+  "desks": [
+    {
+      "slug": "aldermoor",
+      "id": "ALD",
+      "name": "Aldermoor University",
+      "short": "Aldermoor",
+      "color": "#1f3a8a",
+      "accent": "#b45309",
+      "local": "http://localhost:8081",
+      "tagline": "A selective research university."
+    },
+    {
+      "slug": "brightwater",
+      "id": "BWT",
+      "name": "Brightwater Institute of Technology",
+      "short": "Brightwater",
+      "color": "#0f5e57",
+      "accent": "#0369a1",
+      "local": "http://[::1]:8082",
+      "tagline": "Computing, science and engineering."
+    },
+    {
+      "slug": "larchfield",
+      "id": "LAR",
+      "name": "Larchfield College",
+      "short": "Larchfield",
+      "color": "#7a2e4f",
+      "accent": "#4d7c0f",
+      "local": "http://localhost:8083",
+      "tagline": "A teaching-focused college."
+    }
+  ],
+  "planner": {
+    "local": "http://127.0.0.1:8080"
+  }
+}

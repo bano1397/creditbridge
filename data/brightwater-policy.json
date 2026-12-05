@@ -1,0 +1,212 @@
+{
+  "institution": {
+    "id": "BWT",
+    "name": "Brightwater Institute of Technology",
+    "fictional": true,
+    "summary": "A technology institute that favours computing, science and maths credit."
+  },
+  "version": "2026-1",
+  "effective": "2026-09-01",
+  "notice": "Fictional institution and policy for demonstration. Not a real transfer decision.",
+  "rules": {
+    "min_grade": "C-",
+    "accept_pass_fail": false,
+    "max_transfer_credits": 45,
+    "clause_min_grade": "BWT-4",
+    "clause_pass_fail": "BWT-5",
+    "clause_cap": "BWT-7",
+    "clause_unlisted": "BWT-8",
+    "clause_failed": "BWT-3"
+  },
+  "clauses": [
+    {
+      "id": "BWT-1",
+      "text": "Westmere courses in the equivalency table transfer as the Brightwater course shown."
+    },
+    {
+      "id": "BWT-2",
+      "text": "Courses outside science, technology, engineering and mathematics transfer as free elective credit."
+    },
+    {
+      "id": "BWT-3",
+      "text": "Courses with a failing grade are not accepted."
+    },
+    {
+      "id": "BWT-4",
+      "text": "A minimum grade of C- (1.7) is required for each transferred course."
+    },
+    {
+      "id": "BWT-5",
+      "text": "Pass/fail grades are not accepted for transfer credit."
+    },
+    {
+      "id": "BWT-6",
+      "text": "Studio art and physical activity courses are not accepted toward Brightwater degrees."
+    },
+    {
+      "id": "BWT-7",
+      "text": "A maximum of 45 transfer credits may be applied to a Brightwater degree."
+    },
+    {
+      "id": "BWT-8",
+      "text": "Courses not in the equivalency table are reviewed case by case by the Office of the Registrar."
+    }
+  ],
+  "articulation": {
+    "WMC": {
+      "ENG101": {
+        "title": "Composition I",
+        "credits": 3,
+        "type": "direct",
+        "clause": "BWT-1",
+        "source_has_lab": false,
+        "equivalent": "HUM 101"
+      },
+      "ENG102": {
+        "title": "Composition II",
+        "credits": 3,
+        "type": "elective",
+        "clause": "BWT-2",
+        "source_has_lab": false
+      },
+      "MATH140": {
+        "title": "Precalculus",
+        "credits": 3,
+        "type": "direct",
+        "clause": "BWT-1",
+        "source_has_lab": false,
+        "equivalent": "MA 100"
+      },
+      "MATH151": {
+        "title": "Calculus I",
+        "credits": 3,
+        "type": "direct",
+        "clause": "BWT-1",
+        "source_has_lab": false,
+        "equivalent": "MA 141"
+      },
+      "MATH152": {
+        "title": "Calculus II",
+        "credits": 3,
+        "type": "direct",
+        "clause": "BWT-1",
+        "source_has_lab": false,
+        "equivalent": "MA 142"
+      },
+      "CS110": {
+        "title": "Introduction to Programming",
+        "credits": 3,
+        "type": "direct",
+        "clause": "BWT-1",
+        "source_has_lab": false,
+        "equivalent": "CSE 101"
+      },
+      "CS120": {
+        "title": "Data Structures",
+        "credits": 3,
+        "type": "direct",
+        "clause": "BWT-1",
+        "source_has_lab": false,
+        "equivalent": "CSE 201"
+      },
+      "CS210": {
+        "title": "Computer Organization",
+        "credits": 3,
+        "type": "direct",
+        "clause": "BWT-1",
+        "source_has_lab": false,
+        "equivalent": "CSE 230"
+      },
+      "CS230": {
+        "title": "Web Development",
+        "credits": 3,
+        "type": "direct",
+        "clause": "BWT-1",
+        "source_has_lab": false,
+        "equivalent": "CSE 180"
+      },
+      "CS295": {
+        "title": "Special Topics: Game Design",
+        "credits": 3,
+        "type": "elective",
+        "clause": "BWT-2",
+        "source_has_lab": false
+      },
+      "PHYS101": {
+        "title": "Physics I",
+        "credits": 3,
+        "type": "direct",
+        "clause": "BWT-1",
+        "source_has_lab": false,
+        "equivalent": "PH 110"
+      },
+      "CHEM101": {
+        "title": "General Chemistry I",
+        "credits": 3,
+        "type": "direct",
+        "clause": "BWT-1",
+        "source_has_lab": true,
+        "equivalent": "CH 101"
+      },
+      "BIO100": {
+        "title": "Biology for Non-majors",
+        "credits": 3,
+        "type": "elective",
+        "clause": "BWT-2",
+        "source_has_lab": false
+      },
+      "HIST110": {
+        "title": "World History",
+        "credits": 3,
+        "type": "elective",
+        "clause": "BWT-2",
+        "source_has_lab": false
+      },
+      "PSY101": {
+        "title": "Introduction to Psychology",
+        "credits": 3,
+        "type": "elective",
+        "clause": "BWT-2",
+        "source_has_lab": false
+      },
+      "ECON101": {
+        "title": "Principles of Microeconomics",
+        "credits": 3,
+        "type": "elective",
+        "clause": "BWT-2",
+        "source_has_lab": false
+      },
+      "STAT200": {
+        "title": "Introductory Statistics",
+        "credits": 3,
+        "type": "direct",
+        "clause": "BWT-1",
+        "source_has_lab": false,
+        "equivalent": "MA 210"
+      },
+      "COMM105": {
+        "title": "Public Speaking",
+        "credits": 3,
+        "type": "elective",
+        "clause": "BWT-2",
+        "source_has_lab": false
+      },
+      "ART120": {
+        "title": "Digital Photography",
+        "credits": 3,
+        "type": "none",
+        "clause": "BWT-6",
+        "source_has_lab": false,
+        "note": "Studio art courses are not accepted."
+      },
+      "PE105": {
+        "title": "Fitness and Wellness",
+        "credits": 3,
+        "type": "none",
+        "clause": "BWT-6",
+        "source_has_lab": false,
+        "note": "Physical activity courses are not accepted."
+      }
+    }
+  }
+}

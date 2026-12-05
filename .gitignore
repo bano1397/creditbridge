@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+*.key
+.DS_Store
+test-results/
+playwright-report/
+tests/e2e/.artifacts/
+competition-research/agentic-web-official/
+*.log
+dist/

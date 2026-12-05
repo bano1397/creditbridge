@@ -1,0 +1,150 @@
+{
+  "institution": {
+    "id": "WMC",
+    "name": "Westmere Community College",
+    "fictional": true
+  },
+  "note": "Fictional institution. Demonstration data only.",
+  "courses": [
+    {
+      "code": "ENG101",
+      "title": "Composition I",
+      "credits": 3,
+      "description": "Academic reading, writing and argument.",
+      "has_lab": false
+    },
+    {
+      "code": "ENG102",
+      "title": "Composition II",
+      "credits": 3,
+      "description": "Research writing and source evaluation.",
+      "has_lab": false
+    },
+    {
+      "code": "MATH140",
+      "title": "Precalculus",
+      "credits": 3,
+      "description": "Functions, trigonometry and analytic geometry.",
+      "has_lab": false
+    },
+    {
+      "code": "MATH151",
+      "title": "Calculus I",
+      "credits": 3,
+      "description": "Limits, derivatives and their applications.",
+      "has_lab": false
+    },
+    {
+      "code": "MATH152",
+      "title": "Calculus II",
+      "credits": 3,
+      "description": "Integration techniques, sequences and series.",
+      "has_lab": false
+    },
+    {
+      "code": "CS110",
+      "title": "Introduction to Programming",
+      "credits": 3,
+      "description": "Variables, control flow, functions and testing in Python.",
+      "has_lab": false
+    },
+    {
+      "code": "CS120",
+      "title": "Data Structures",
+      "credits": 3,
+      "description": "Lists, stacks, queues, trees, hashing and complexity.",
+      "has_lab": false
+    },
+    {
+      "code": "CS210",
+      "title": "Computer Organization",
+      "credits": 3,
+      "description": "Data representation, assembly language and processor design.",
+      "has_lab": false
+    },
+    {
+      "code": "CS230",
+      "title": "Web Development",
+      "credits": 3,
+      "description": "HTML, CSS, JavaScript and accessible interface design.",
+      "has_lab": false
+    },
+    {
+      "code": "PHYS101",
+      "title": "Physics I",
+      "credits": 3,
+      "description": "Mechanics and energy. Lecture only, no laboratory.",
+      "has_lab": false
+    },
+    {
+      "code": "CHEM101",
+      "title": "General Chemistry I",
+      "credits": 3,
+      "description": "Atomic structure, bonding and reactions, with weekly laboratory.",
+      "has_lab": true
+    },
+    {
+      "code": "BIO100",
+      "title": "Biology for Non-majors",
+      "credits": 3,
+      "description": "Cells, genetics and ecology for general education.",
+      "has_lab": false
+    },
+    {
+      "code": "HIST110",
+      "title": "World History",
+      "credits": 3,
+      "description": "Global history from 1500 to the present.",
+      "has_lab": false
+    },
+    {
+      "code": "PSY101",
+      "title": "Introduction to Psychology",
+      "credits": 3,
+      "description": "Perception, learning, memory and behaviour.",
+      "has_lab": false
+    },
+    {
+      "code": "ECON101",
+      "title": "Principles of Microeconomics",
+      "credits": 3,
+      "description": "Markets, prices and consumer and firm behaviour.",
+      "has_lab": false
+    },
+    {
+      "code": "STAT200",
+      "title": "Introductory Statistics",
+      "credits": 3,
+      "description": "Descriptive statistics, probability and inference.",
+      "has_lab": false
+    },
+    {
+      "code": "COMM105",
+      "title": "Public Speaking",
+      "credits": 3,
+      "description": "Preparing and delivering informative and persuasive talks.",
+      "has_lab": false
+    },
+    {
+      "code": "ART120",
+      "title": "Digital Photography",
+      "credits": 3,
+      "description": "Camera technique, editing and visual composition.",
+      "has_lab": false
+    },
+    {
+      "code": "PE105",
+      "title": "Fitness and Wellness",
+      "credits": 3,
+      "description": "Personal fitness planning and activity.",
+      "has_lab": false
+    },
+    {
+      "code": "CS295",
+      "title": "Special Topics: Game Design",
+      "credits": 3,
+      "description": "Game mechanics, prototyping and playtesting.",
+      "has_lab": false
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "brand": "__NAME__ Transfer Desk",
+  "networks": [
+    {
+      "name": "__NETWORK__",
+      "front_man": "__FRONT__",
+      "hocon": "./__NETWORK__.network.json",
+      "description": "Ask how courses from another institution would be assessed under __NAME__'s published transfer policy (fictional institution).",
+      "tags": ["agentified-website", "creditbridge", "transfer-desk"],
+      "sample_queries": [
+        "What is the minimum grade for transfer credit?",
+        "Assess transfer from WMC: CS110 A, MATH152 C-, PHYS101 B",
+        "Does a pass/fail grade count here?",
+        "Can you enrol me and register my courses?"
+      ]
+    }
+  ],
+  "llm_router": { "base_url": "https://openrouter.ai/api/v1", "mock": false, "byok_router": "https://openrouter.ai/api/v1" },
+  "allowed_peers": [],
+  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "This desk calls no other site. Other sites may call it after their visitor agrees." },
+  "agent_mcp": { "protocol": "nsdeploy-agent-mcp/v1", "network": "__NETWORK__", "front_man": "__FRONT__", "available": false, "reason": "This is a static bundle; a public MCP facade requires an application host." },
+  "theme": { "primary": "__COLOR__" },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [ { "network": "__NETWORK__", "front_man": "__FRONT__", "aliases": ["__NETWORK__", "__FRONT__"], "url": "__NETWORK__" } ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": { "mode": "static", "self_contained_runtime": true, "browser_mock": false, "direct_byok": true, "direct_mcp_requires_cors": true, "public_mcp_facade": false },
+  "actions": { "version": 1, "module": "./site-actions.js", "bridge": "./bridge/action-bridge.html", "agentTools": ["get_transfer_policy", "evaluate_transfer"] }
+}

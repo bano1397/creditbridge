@@ -1,0 +1,204 @@
+{
+  "institution": {
+    "id": "LAR",
+    "name": "Larchfield College",
+    "fictional": true,
+    "summary": "A teaching-focused college with a generous transfer guide."
+  },
+  "version": "2026-1",
+  "effective": "2026-09-01",
+  "notice": "Fictional institution and policy for demonstration. Not a real transfer decision.",
+  "rules": {
+    "min_grade": "D",
+    "accept_pass_fail": true,
+    "max_transfer_credits": 60,
+    "clause_min_grade": "LAR-B2",
+    "clause_pass_fail": "LAR-B3",
+    "clause_cap": "LAR-C1",
+    "clause_unlisted": "LAR-D1",
+    "clause_failed": "LAR-B1"
+  },
+  "clauses": [
+    {
+      "id": "LAR-A1",
+      "text": "Westmere courses in the transfer guide transfer as the Larchfield course shown."
+    },
+    {
+      "id": "LAR-A2",
+      "text": "Other Westmere courses in the transfer guide transfer as general elective credit."
+    },
+    {
+      "id": "LAR-B1",
+      "text": "Courses with a failing grade are not accepted."
+    },
+    {
+      "id": "LAR-B2",
+      "text": "A minimum grade of D (1.0) is required for transfer credit."
+    },
+    {
+      "id": "LAR-B3",
+      "text": "Pass grades are accepted for transfer credit."
+    },
+    {
+      "id": "LAR-C1",
+      "text": "Up to 60 transfer credits may be applied to a Larchfield degree."
+    },
+    {
+      "id": "LAR-D1",
+      "text": "Courses not in the transfer guide need an advisor review with the course syllabus."
+    }
+  ],
+  "articulation": {
+    "WMC": {
+      "ENG101": {
+        "title": "Composition I",
+        "credits": 3,
+        "type": "direct",
+        "clause": "LAR-A1",
+        "source_has_lab": false,
+        "equivalent": "ENGL 110"
+      },
+      "ENG102": {
+        "title": "Composition II",
+        "credits": 3,
+        "type": "direct",
+        "clause": "LAR-A1",
+        "source_has_lab": false,
+        "equivalent": "ENGL 111"
+      },
+      "MATH140": {
+        "title": "Precalculus",
+        "credits": 3,
+        "type": "direct",
+        "clause": "LAR-A1",
+        "source_has_lab": false,
+        "equivalent": "MATH 115"
+      },
+      "MATH151": {
+        "title": "Calculus I",
+        "credits": 3,
+        "type": "direct",
+        "clause": "LAR-A1",
+        "source_has_lab": false,
+        "equivalent": "MATH 151"
+      },
+      "MATH152": {
+        "title": "Calculus II",
+        "credits": 3,
+        "type": "direct",
+        "clause": "LAR-A1",
+        "source_has_lab": false,
+        "equivalent": "MATH 152"
+      },
+      "CS110": {
+        "title": "Introduction to Programming",
+        "credits": 3,
+        "type": "direct",
+        "clause": "LAR-A1",
+        "source_has_lab": false,
+        "equivalent": "CSCI 110"
+      },
+      "CS120": {
+        "title": "Data Structures",
+        "credits": 3,
+        "type": "direct",
+        "clause": "LAR-A1",
+        "source_has_lab": false,
+        "equivalent": "CSCI 220"
+      },
+      "CS230": {
+        "title": "Web Development",
+        "credits": 3,
+        "type": "direct",
+        "clause": "LAR-A1",
+        "source_has_lab": false,
+        "equivalent": "CSCI 240"
+      },
+      "PHYS101": {
+        "title": "Physics I",
+        "credits": 3,
+        "type": "direct",
+        "clause": "LAR-A1",
+        "source_has_lab": false,
+        "equivalent": "PHYS 101"
+      },
+      "CHEM101": {
+        "title": "General Chemistry I",
+        "credits": 3,
+        "type": "direct",
+        "clause": "LAR-A1",
+        "source_has_lab": true,
+        "equivalent": "CHEM 110"
+      },
+      "BIO100": {
+        "title": "Biology for Non-majors",
+        "credits": 3,
+        "type": "direct",
+        "clause": "LAR-A1",
+        "source_has_lab": false,
+        "equivalent": "BIOL 100"
+      },
+      "HIST110": {
+        "title": "World History",
+        "credits": 3,
+        "type": "direct",
+        "clause": "LAR-A1",
+        "source_has_lab": false,
+        "equivalent": "HIST 110"
+      },
+      "PSY101": {
+        "title": "Introduction to Psychology",
+        "credits": 3,
+        "type": "direct",
+        "clause": "LAR-A1",
+        "source_has_lab": false,
+        "equivalent": "PSYC 101"
+      },
+      "ECON101": {
+        "title": "Principles of Microeconomics",
+        "credits": 3,
+        "type": "direct",
+        "clause": "LAR-A1",
+        "source_has_lab": false,
+        "equivalent": "ECON 101"
+      },
+      "STAT200": {
+        "title": "Introductory Statistics",
+        "credits": 3,
+        "type": "direct",
+        "clause": "LAR-A1",
+        "source_has_lab": false,
+        "equivalent": "MATH 200"
+      },
+      "COMM105": {
+        "title": "Public Speaking",
+        "credits": 3,
+        "type": "direct",
+        "clause": "LAR-A1",
+        "source_has_lab": false,
+        "equivalent": "COMM 105"
+      },
+      "ART120": {
+        "title": "Digital Photography",
+        "credits": 3,
+        "type": "elective",
+        "clause": "LAR-A2",
+        "source_has_lab": false
+      },
+      "PE105": {
+        "title": "Fitness and Wellness",
+        "credits": 3,
+        "type": "elective",
+        "clause": "LAR-A2",
+        "source_has_lab": false
+      },
+      "CS295": {
+        "title": "Special Topics: Game Design",
+        "credits": 3,
+        "type": "elective",
+        "clause": "LAR-A2",
+        "source_has_lab": false
+      }
+    }
+  }
+}
