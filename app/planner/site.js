@@ -6,6 +6,7 @@
 // live URL mode.
 import { App } from "./js/planner.js";
 import { DESKS } from "./js/desks.js";
+import { askDesks } from "./js/direct-link.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -51,6 +52,7 @@ export class AssistantMount {
       });
       AssistantMount.engine = booted.engine;
       AssistantMount.watch(booted.trace);
+      App.ask = async (desks, text) => { const answers = await askDesks(booted.engine, desks, text); answers.forEach(AssistantMount.noteAnswer); await App.ready(); return answers; };
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
@@ -78,6 +80,12 @@ export class AssistantMount {
    * Follow the runtime's trace: the request actually sent to each desk, the totals its
    * own engine returned, and when its run ends. Then recompute from its published policy.
    */
+  static noteAnswer(answer) {
+    const text = answer.text || "";
+    if (answer.error || /^Error from|^Skipped/.test(text)) App.page.setStatus(answer.slug, "error", answer.error || text.slice(0, 200));
+    else if (/^The user declined/.test(text)) App.page.setStatus(answer.slug, "declined", "You declined, so this institution was not asked.");
+  }
+
   static watch(trace) {
     const pending = new Set();
     App.ready = async () => { await Promise.allSettled([...pending]); };

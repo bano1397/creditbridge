@@ -125,14 +125,22 @@ $("#upload").addEventListener("change", async (e) => {
   else { try { data = JSON.parse(text); } catch { return fail("The JSON file could not be read."); } }
   const r = page.setTranscript(data); if (!r.ok) fail(r.reason);
 });
-$("#compare").addEventListener("click", () => {
-  const input = document.querySelector("#ns-input");
-  const send = document.querySelector("#ns-send");
-  if (!input || !send) { $("#compare-hint").textContent = "The advisor is not ready yet. Set up an AI model in the advisor section below."; return; }
-  for (const d of page.selectedDesks()) page.status.set(d.slug, { state: "waiting", detail: "Waiting for your answer on the consent card…" });
+$("#compare").addEventListener("click", async () => {
+  const hint = $("#compare-hint");
+  if (!App.ask) { hint.textContent = "Set up an AI model in the advisor section below first (a free model works)."; return; }
+  const desks = page.selectedDesks();
+  for (const d of desks) page.status.set(d.slug, { state: "waiting", detail: "Waiting for your answer on the consent card…" });
   page.results.clear(); page.reported.clear(); page.sentRequests.clear(); page.changed();
-  input.value = `Compare my transcript with: ${page.selectedDesks().map((d) => d.name).join(", ")}.`;
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-  send.click();
+  $("#compare").disabled = true;
+  hint.textContent = "Answer the consent cards in the advisor panel. Each institution's own agent then runs in this browser.";
   document.querySelector("#assistant").scrollIntoView({ behavior: "smooth", block: "start" });
+  try {
+    await App.ask(desks, page.requestText());
+    hint.textContent = "Done. Ask the advisor to explain any result.";
+    document.querySelector("#results").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    hint.textContent = `Something went wrong: ${e.message}`;
+  } finally {
+    renderShare();
+  }
 });

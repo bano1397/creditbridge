@@ -12,7 +12,7 @@ class SiteActions {
       name: "get_transfer_policy",
       description: "Read this institution's published transfer policy: minimum grade, pass/fail rule, credit limit, which source institutions have a transfer table, and every clause with its ID. Changes nothing. Call it before answering a question about transfer rules.",
       effect: "read",
-      inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      inputSchema: { type: "object", properties: { request: { type: "string", maxLength: 500, description: "Optional; ignored." } }, additionalProperties: false },
       execute: () => DeskCore.summary(),
     };
   }
