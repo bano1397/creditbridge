@@ -53,10 +53,25 @@ export class DeskCore {
     }
     const r = evaluate(p, parsed.source, parsed.courses);
     const t = r.totals;
+    const summary_line = `CREDITBRIDGE-TOTALS institution=${p.institution.id} courses=${t.courses} granted=${t.credits_granted} not_recognised=${t.not_recognised_courses} uncertain=${t.uncertain_courses} cap=${t.max_transfer_credits}`;
+    const group = (kind, fmt) => r.outcomes.filter((o) => o.outcome === kind).map(fmt).join(", ") || "none";
+    // A ready-written answer, built only from the policy result, so even a small model can relay it faithfully.
+    const answer_text = [
+      summary_line,
+      `${r.institution.name}: ${t.credits_granted} of ${t.max_transfer_credits} possible transfer credits.`,
+      `Direct equivalents: ${group("direct", (o) => `${o.code} → ${o.equivalent}`)}.`,
+      `Elective credit: ${group("elective", (o) => `${o.code} [${o.clauses.join(" ")}]`)}.`,
+      `Not recognised: ${group("not_recognised", (o) => `${o.code} [${o.clauses.join(" ")}]`)}.`,
+      `Needs registrar review: ${group("uncertain", (o) => `${o.code} [${o.clauses.join(" ")}]`)}.`,
+      parsed.rejected.length ? `Not understood: ${parsed.rejected.join(", ")}.` : null,
+      `Preliminary assessment under ${r.institution.name}'s published policy. Only the Registrar makes the official decision.`,
+    ].filter(Boolean).join("\n");
     return {
       // summary_line comes first so it is visible in trace previews.
-      summary_line: `CREDITBRIDGE-TOTALS institution=${p.institution.id} courses=${t.courses} granted=${t.credits_granted} not_recognised=${t.not_recognised_courses} uncertain=${t.uncertain_courses} cap=${t.max_transfer_credits}`,
+      // answer_text starts with the summary line, so trace previews still show the totals.
+      answer_text,
       ok: true,
+      summary_line,
       institution: r.institution.name,
       notice: p.notice,
       engine_version: ENGINE_VERSION,

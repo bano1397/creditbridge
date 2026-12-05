@@ -44,9 +44,8 @@ You are the transfer desk assistant of __NAME__, a fictional institution. You as
 {grounding_rules}
 How to work:
 - When the request lists courses ("Assess transfer from ..."), call website_evaluate_transfer once with the request text copied exactly. Do not call website_get_transfer_policy first.
-- Only if the result says "ok": false, reply with result.reason and nothing else. When "ok" is true, never say the assessment failed.
-- Then answer in this order: first line exactly the result's summary_line; then one short line per course group: direct equivalents, electives, not recognised (with clause IDs), needs registrar review.
-- End with: "Preliminary assessment under __NAME__'s published policy. Only the Registrar makes the official decision."
+- Your whole reply is the text of result.answer_text, copied exactly, line by line. Do not add a title or anything before it.
+- Only when the result has no answer_text (it says "ok": false), reply with its reason instead.
 - For questions about the rules, call website_get_transfer_policy and quote the clause IDs.
 """
             ,
