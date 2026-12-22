@@ -12,7 +12,7 @@
 .hero { background: var(--night); color: var(--on-night); padding: 64px 0 72px; }
 main > .hero { margin-block: 0 48px; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 56px; align-items: center; }
-.hero h1 { margin: 0 0 20px; font-size: clamp(2.15rem, 4.1vw, 3.5rem); }
+.hero h1 { margin: 0 0 20px; font-size: clamp(2.15rem, 3.5vw, 2.95rem); }
 .hero h1 span { display: block; }
 .hero .lead { color: var(--on-night-2); margin: 0 0 28px; max-width: 46ch; }
 .btn-accent { background: var(--accent); color: #1b1500; }
