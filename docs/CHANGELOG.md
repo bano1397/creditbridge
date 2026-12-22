@@ -1,5 +1,15 @@
 # Changelog
 
+## 22 December 2026, redesign
+
+- New design system for all four sites: navy, yellow and white tokens, Newsreader and Public Sans (both SIL OFL, self-hosted), one set of buttons, forms, tables and states.
+- Planner: new first screen with a credit bridge drawn from engine results, transcript grouped by term, drag and drop upload, a three-stage progress track per university, side-by-side disagreements with the exact clause, a filterable decision table and an evidence side panel.
+- Recorded result: a visitor without an AI key can open the facts of the 22 December live run. It is labelled as recorded, contacts no institution, and clears before a live run. The build fails if its totals stop matching the engine.
+- The three universities now look like three different organisations. Their rules appear on the first screen and the example assessment is shown on load.
+- Evidence links open the university's own policy page at the cited clause.
+- Fixed: the desk form now accepts plain codes and grades ("CS110 A, PE105 A"). Before, it returned an error, and the old browser test did not notice.
+- Tests: private data (`sly_data`) isolation, the official review dialog, the recorded result, the no-key path, CSV upload, clause links, and laptop, tablet and small phone widths.
+
 ## 22 December 2026
 
 - Fixed: credits are shown only when the institution's own check ran. Before, a failed check could still show a total.

@@ -3,74 +3,94 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="__COLOR__">
   <title>Transfer credit · __NAME__ (fictional)</title>
   <meta name="description" content="__NAME__ is a fictional institution. Its transfer desk publishes its transfer policy for people and AI agents.">
   <link rel="icon" href="favicon.svg">
+  <link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="assistant.css">
   <script type="module" src="js/desk-page.js"></script>
   <script type="module" src="site.js"></script>
 </head>
-<body style="--brand: __COLOR__; --brand-2: __ACCENT__;">
+<body class="desk-__SLUG__" style="--brand: __COLOR__; --brand-2: __ACCENT__;">
   <div class="demo-banner" role="note">Fictional institution and policy, for the CreditBridge demonstration. Not a real transfer decision.</div>
   <header class="site-header">
     <div class="wrap header-row">
       <a class="wordmark" href="./"><span class="crest" aria-hidden="true">__INITIAL__</span>__NAME__</a>
-      <nav aria-label="Main"><a href="#rules">Rules</a><a href="#check">Check courses</a><a href="#table">Westmere table</a><a href="#assistant">Ask the desk</a></nav>
+      <nav aria-label="Main"><a href="#check">Check courses</a><a href="#policy">Policy</a><a href="#table">Course table</a><a href="#assistant">Ask the desk</a></nav>
     </div>
   </header>
   <main>
-    <section class="hero wrap">
-      <p class="eyebrow">Office of the Registrar · Transfer desk</p>
-      <h1>Transfer credit at __NAME__</h1>
-      <p class="lead">__TAGLINE__ Here is how we assess courses you completed elsewhere. People can read it, and AI agents can apply it: this desk publishes its rules as an open agentic website.</p>
-    </section>
-
-    <section id="rules" class="wrap">
-      <h2>Our rules at a glance</h2>
-      <div class="rule-cards" id="rule-cards" aria-live="polite"><p class="muted">Loading the published policy…</p></div>
-    </section>
-
-    <section id="check" class="wrap panel">
-      <h2>Check courses yourself</h2>
-      <p>Enter courses as <code>Assess transfer from WMC: CS110 A, MATH151 B+</code>. Only course codes and grades: no name or student number needed.</p>
-      <form id="check-form">
-        <label for="check-input">Courses to assess</label>
-        <textarea id="check-input" rows="3" maxlength="2000">Assess transfer from WMC: CS110 A, MATH152 C-, PHYS101 B, BIO100 P, CS295 B+</textarea>
-        <button type="submit" class="btn">Assess under our policy</button>
-      </form>
-      <div id="check-result" aria-live="polite"></div>
-    </section>
-
-    <section id="policy" class="wrap">
-      <h2>Published transfer policy</h2>
-      <ol class="clauses" id="clauses"></ol>
-    </section>
-
-    <section id="table" class="wrap">
-      <h2>Westmere Community College transfer table</h2>
-      <div class="table-scroll"><table id="art-table"><caption class="sr-only">How Westmere courses transfer to __NAME__</caption><thead><tr><th scope="col">Westmere course</th><th scope="col">Credits</th><th scope="col">Transfers as</th><th scope="col">Clause</th></tr></thead><tbody></tbody></table></div>
-    </section>
-
-    <section id="assistant" class="assistant wrap" aria-labelledby="assistant-heading">
-      <h2 id="assistant-heading">Ask the __SHORT__ transfer desk</h2>
-      <p>The desk assistant answers from our published policy and runs the same rules engine as the form above.</p>
-      <p class="assistant-note">Your messages and this page's data go to the AI model provider you choose in the settings below. Use a free model or your own key.</p>
-      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
-      <div id="agent-app">
-        <div data-ns-slot="header"></div>
-        <div class="assistant-panels">
-          <div data-ns-slot="chat"></div>
-          <div data-ns-slot="agents"></div>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="office">Office of the Registrar</p>
+          <h1>Transfer credit at __SHORT__</h1>
+          <p class="lead">__TAGLINE__ Our transfer rules are published here for you to read and for AI agents to apply.</p>
+          <a class="btn" href="#check">Check your courses</a>
         </div>
-        <div data-ns-slot="settings"></div>
+        <div id="rules" aria-label="Our rules at a glance" role="region">
+          <dl class="rule-cards" id="rule-cards" aria-live="polite"><div><dt class="muted">Loading the published policy…</dt></div></dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="check" class="section">
+      <div class="wrap check-grid">
+        <div>
+          <div class="section-head">
+            <h2>Check courses yourself</h2>
+            <p>Type Westmere course codes and grades. No name or student number needed.</p>
+          </div>
+          <form id="check-form">
+            <label for="check-input">Courses to assess</label>
+            <textarea id="check-input" rows="4" maxlength="2000" aria-describedby="check-help">CS110 A, MATH152 C-, PHYS101 B, BIO100 P, CS295 B+</textarea>
+            <p id="check-help" class="muted small">Westmere Community College (WMC) is fictional. This example is already filled in.</p>
+            <button type="submit" class="btn">Assess under our policy</button>
+          </form>
+        </div>
+        <div id="check-result" aria-live="polite"><p class="muted">Your result appears here.</p></div>
+      </div>
+    </section>
+
+    <section id="policy" class="section soft">
+      <div class="wrap">
+        <div class="section-head"><h2>Published transfer policy</h2><p id="policy-version"></p></div>
+        <ol class="clauses" id="clauses"></ol>
+      </div>
+    </section>
+
+    <section id="table" class="section">
+      <div class="wrap">
+        <div class="section-head"><h2>How Westmere courses transfer</h2><p>Each course from Westmere Community College, what it counts as here, and the clause that decides it.</p></div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Westmere transfer table"><table id="art-table"><caption class="sr-only">How Westmere courses transfer to __NAME__</caption><thead><tr><th scope="col">Westmere course</th><th scope="col">Credits</th><th scope="col">Transfers as</th><th scope="col">Clause</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="assistant" class="section soft assistant" aria-labelledby="assistant-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="assistant-heading">Ask the __SHORT__ transfer desk</h2>
+          <p>The desk assistant answers from our published policy and runs the same rules engine as the form above.</p>
+        </div>
+        <p id="assistant-status" role="status" class="assistant-state">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+        <p class="assistant-note">Your messages and this page's data go to the AI model provider you choose in the settings. Use a free model or your own key.</p>
       </div>
     </section>
   </main>
   <footer class="site-footer">
     <div class="wrap">
       <p><strong>For AI agents:</strong> this desk's agent network is <code id="network-url">__NETWORK__</code>, published in <a href="agent-manifest.json">agent-manifest.json</a> and <a href="policy.json">policy.json</a>. Other agentic websites can call it after their visitor agrees.</p>
-      <p class="muted">Built with the CreditBridge Transfer Desk Kit. Fictional institution.</p>
+      <p>Built with the CreditBridge Transfer Desk Kit. Fictional institution.</p>
     </div>
   </footer>
 </body>

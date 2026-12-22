@@ -90,3 +90,24 @@ test("no credits are shown when the desk's own tool failed, even if its agent re
     assert.equal(p.results.get("brightwater").totals.credits_granted, 45);
   } finally { globalThis.fetch = realFetch; }
 });
+
+test("recorded run: labelled for the agent, matches the engine, and never mixes with live answers", async () => {
+  const { RECORDED } = await import(new URL("../../dist/planner/js/recorded.js", import.meta.url).href);
+  const real = globalThis.fetch;
+  const urls = [];
+  globalThis.fetch = async (u) => { urls.push(String(u)); return { ok: true, json: async () => transcript }; };
+  try {
+    const p = new Planner();
+    await p.loadRecorded(RECORDED);
+    assert.equal(urls.length, 1, "only the page's own sample transcript is read");
+    assert.match(urls[0], /demo-transcript\.json$/);
+    assert.equal(p.results.get("aldermoor").totals.credits_granted, 30);
+    assert.equal(p.results.get("brightwater").totals.credits_granted, 45);
+    assert.equal(p.results.has("larchfield"), false);
+    assert.match(p.comparison().recorded_run, /22 December 2026/);
+    p.recordConsent(new URL(DESKS[2].origin).host, "allow");
+    assert.equal(p.recorded, null);
+    assert.equal(p.results.size, 0);
+    assert.equal(p.comparison().recorded_run, undefined);
+  } finally { globalThis.fetch = real; }
+});

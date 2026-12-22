@@ -13,11 +13,12 @@ let browser;
 test.before(async () => { browser = await chromium.launch().catch(() => chromium.launch({ channel: "chrome" })); });
 test.after(async () => { await browser?.close(); });
 
-for (const url of PAGES) {
+for (const url of [...PAGES, `${PAGES[0]}#recorded`]) {
   test(`no WCAG A/AA violations on ${url}`, async () => {
     const page = await browser.newPage();
     await page.goto(url, { waitUntil: "networkidle" });
     if (url === PAGES[0]) await page.click("#load-sample");
+    if (url.endsWith("#recorded")) { await page.click("#hero-recorded"); await page.locator(".matrix").waitFor(); await page.waitForTimeout(1500); }
     await page.addScriptTag({ content: axeSource });
     const res = await page.evaluate(() => window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] }));
     const v = res.violations.map((x) => `${x.id} (${x.impact}): ${x.nodes.length}× e.g. ${x.nodes[0].target.join(" ")}`);

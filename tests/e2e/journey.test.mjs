@@ -65,7 +65,7 @@ for (const [slug, url] of Object.entries(DESKS)) {
     assert.ok(await page.locator("#clauses *").count() > 0);
     await page.fill("#check-input", "CS110 A, PE105 A");
     await page.locator("#check-form").evaluate((f) => f.requestSubmit());
-    await page.locator("#check-result").filter({ hasText: /CS110/ }).waitFor({ timeout: 5000 });
+    await page.locator("#check-result").filter({ hasText: /from 2 courses/ }).waitFor({ timeout: 5000 });
     assert.match(await page.locator("#network-url").innerText(), new RegExp(`${slug}_transfer_desk$`));
     await page.screenshot({ path: `${ART}desk-${slug}.png`, fullPage: true });
     assert.deepEqual(errors, []);
@@ -96,14 +96,22 @@ test("results: recomputed assessments, ranking, disagreements and the evidence d
     for (const d of DESKS) { App.page.recordConsent(new URL(d.origin).host, "allow"); App.page.status.set(d.slug, { state: "waiting", detail: "" }); }
     for (const d of DESKS) await App.page.recompute(d.slug);
   });
-  await page.locator(".summary-card").nth(2).waitFor();
-  const cards = await page.locator(".summary-card .big").allInnerTexts();
-  assert.deepEqual(cards.sort(), ["30 credits", "45 credits", "57 credits"]);
-  assert.match(await page.locator(".pathways li.best").innerText(), /Larchfield College 57 credits/);
-  assert.ok(await page.locator(".disagreements details").count() > 0);
-  await page.locator("tr", { has: page.locator("th", { hasText: "PHYS101" }) }).locator(".cell-btn").first().click();
+  await page.locator("#results .bridge-row").nth(2).waitFor();
+  const kept = await page.locator("#results .bridge-row").allInnerTexts();
+  assert.match(kept[0], /Larchfield College\s+57\s+of 60/);
+  assert.match(kept[1], /Brightwater Institute of Technology\s+45\s+of 60/);
+  assert.match(kept[2], /Aldermoor University\s+30\s+of 60/);
+  assert.match(await page.locator("#results h2").innerText(), /Larchfield keeps the most: 57 of your 60 credits/);
+  assert.equal(await page.locator("#courses .chip").count(), 14);
+  assert.equal(await page.locator(".matrix tbody tr").count(), 14, "the table starts with the disagreements");
+  await page.click(".seg >> nth=1");
+  assert.equal(await page.locator(".matrix tbody tr").count(), 20);
+  await page.click('.chip[data-code="PHYS101"]');
+  assert.match(await page.locator(".spotlight").innerText(), /ALD-3\.4/);
+  await page.locator("tr", { has: page.locator("th", { hasText: "PHYS101" }) }).locator(".cell-btn").last().click(); // Aldermoor keeps the least, so it is the last column
   await page.locator("#evidence[open]").waitFor();
   const ev = await page.locator("#evidence-body").innerText();
+  assert.match(ev, /Aldermoor University/);
   assert.match(ev, /PHYS101/);
   assert.match(ev, /ALD-3\.4/);
   await page.screenshot({ path: `${ART}evidence-drawer.png` });
@@ -113,3 +121,86 @@ test("results: recomputed assessments, ranking, disagreements and the evidence d
   assert.deepEqual(errors, []);
   await page.close();
 });
+
+
+test("recorded result: labelled, contacts no institution, and clears before a live run", async () => {
+  const { page, errors } = await open(PLANNER);
+  const asked = [];
+  const hosts = Object.values(DESKS).map((u) => new URL(u).host);
+  page.on("request", (r) => { if (hosts.includes(new URL(r.url()).host)) asked.push(r.url()); });
+  await page.click("#hero-recorded");
+  await page.locator("#results .bridge-row").nth(1).waitFor();
+  assert.match(await page.locator("#results .recorded").innerText(), /Recorded on 22 December 2026/);
+  const kept = await page.locator("#results .bridge-row").allInnerTexts();
+  assert.match(kept[0], /45\s+of 60/); assert.match(kept[1], /30\s+of 60/);
+  assert.match(await page.locator(".not-asked").innerText(), /Larchfield College Declined/);
+  assert.deepEqual(asked, []);
+  await page.getByRole("button", { name: "Run it live with the sample" }).click();
+  await page.locator("#results .results-empty").waitFor();
+  assert.equal(await page.locator("#courses").isHidden(), true);
+  assert.match(await page.locator("#share-preview").innerText(), /^Assess transfer from WMC/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("without an AI model, Ask explains what to do and contacts nobody", async () => {
+  const { page, errors } = await open(PLANNER);
+  await page.click("#hero-sample");
+  await page.locator("#compare:enabled").click();
+  await page.locator("#compare-hint").filter({ hasText: /connect an AI model/ }).waitFor();
+  await page.getByRole("button", { name: "Open AI model settings" }).click();
+  assert.equal(await page.locator("#agent-app details.ns-settings").evaluate((d) => d.open), true);
+  assert.equal(await page.locator(".ns-consent").count(), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("a CSV upload replaces the transcript", async () => {
+  const { page } = await open(PLANNER);
+  await page.setInputFiles("#upload", { name: "t.csv", mimeType: "text/csv", buffer: Buffer.from("code,title,credits,grade,term\nCS110,Intro,3,A,Fall 2025\nMATH151,Calculus,4,B,Fall 2025") });
+  await page.locator(".sheet-summary").filter({ hasText: "2 courses, 7 credits" }).waitFor();
+  assert.match(await page.locator("#share-preview").innerText(), /CS110 A, MATH151 B/);
+  await page.close();
+});
+
+test("official review: the dialog must be confirmed, and declining runs nothing", async () => {
+  const { page } = await open(PLANNER);
+  await page.click("#hero-recorded");
+  await page.locator("#results .bridge-row").first().waitFor();
+  const ask = () => page.evaluate(async () => {
+    const { AssistantMount } = await import("/site.js");
+    window.__answer = undefined;
+    AssistantMount.review([{ action: "request_official_review", origin: location.origin, effect: "irreversible", arguments: { institution: "Aldermoor University" } }]).then((a) => { window.__answer = a; });
+  });
+  for (const [name, expected] of [["Don't request", false], ["Request the review (demo)", true]]) {
+    await ask();
+    const dialog = page.locator("dialog.assistant-review");
+    await dialog.waitFor();
+    const text = await dialog.innerText();
+    assert.match(text, /nothing is sent/i); assert.match(text, /CS295/);
+    assert.equal(await page.evaluate(() => window.__answer), undefined, "nothing is decided before the click");
+    await dialog.getByRole("button", { name }).click();
+    await page.waitForFunction(() => window.__answer !== undefined);
+    assert.equal(await page.evaluate(() => window.__answer), expected);
+  }
+  await page.close();
+});
+
+test("a clause link opens the university's policy at that clause", async () => {
+  const { page } = await open(`${DESKS.aldermoor}#clause-ALD-3.4`);
+  await page.locator("#clauses li.linked").filter({ hasText: /laboratory/i }).waitFor();
+  await page.waitForTimeout(700);
+  assert.equal(await page.locator("#clauses li.linked").evaluate((n) => { const r = n.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), true);
+  await page.close();
+});
+
+for (const [name, width, height] of [["laptop", 1280, 720], ["tablet", 820, 1180], ["small phone", 360, 740]]) {
+  test(`no sideways scrolling on a ${name}, on every site`, async () => {
+    for (const url of [PLANNER, ...Object.values(DESKS)]) {
+      const { page } = await open(url, { width, height });
+      if (url === PLANNER) { await page.click("#hero-recorded"); await page.locator("#results .bridge-row").first().waitFor(); }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth) <= 1, `${url} at ${width}px`);
+      await page.close();
+    }
+  });
+}

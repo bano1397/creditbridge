@@ -1,5 +1,4 @@
 /* Assistant layout. Append to the site's stylesheet and set the colors to the site's palette. */
-.assistant { margin-top: 48px; }
 
 /* The runtime reads these variables for its chat, settings and agent panels.
    The chat background below also uses --ns-bg. White text sits on --ns-primary (the
@@ -7,27 +6,27 @@
    (Send while a turn is steered), so give both at least 4.5:1 contrast with white.
    --ns-accent also underlines the chat header. */
 #agent-app {
-  --ns-font: system-ui, sans-serif;
+  --ns-font: var(--font);
   --ns-bg: #ffffff;
-  --ns-fg: #1f2328;
+  --ns-fg: #17213a;
   --ns-primary: #1d4ed8;
   --ns-accent: #1d4ed8;
-  --ns-border: #d0d7de;
+  --ns-border: #dfe3eb;
   --ns-panelbg: #ffffff;
-  --ns-msgbg: #f6f8fa;
-  --ns-muted: #59636e;
+  --ns-msgbg: #f1f3f8;
+  --ns-muted: #5f697e;
 }
 
 .assistant-panels {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 240px;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 24px;
   margin-top: 16px;
 }
 
 /* Set the height once the runtime has mounted the chat, so a failed load leaves no
    empty box. */
-#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 720px; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 500px; }
 /* The runtime gives the chat no background of its own. Keep --ns-msgbg different from
    --ns-bg, or bot replies lose their bubble. */
 #agent-app .ns-chat { background: var(--ns-bg); }
@@ -75,11 +74,11 @@
 /* site.js and the runtime add their confirmation dialogs to <body>, outside #agent-app.
    Site h2 rules reach the heading, and the two buttons touch. A right margin keeps
    wrapped buttons lined up on the left. */
-body > dialog h2 { margin: 0 0 12px; font: 700 1.25em system-ui, sans-serif; }
+body > dialog h2 { margin: 0 0 12px; font: 500 1.6rem/1.15 var(--serif); }
 body > dialog button { margin-right: 8px; }
 /* site.js's dialog: the details in two columns, and a plain decline button, so the two
    choices do not look the same. */
-.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid #888; border-radius: 12px; padding: 24px; font: 16px system-ui, sans-serif; }
+.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 0; border-radius: 12px; padding: 28px; box-shadow: var(--lift); font: 16px/1.5 var(--font); }
 .assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
 .assistant-review dt { font-weight: 600; }
 .assistant-review dd { margin: 0; overflow-wrap: anywhere; }
@@ -93,3 +92,35 @@ body > dialog button { margin-right: 8px; }
   .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
   .assistant-review dd { margin-bottom: 8px; }
 }
+
+/* CreditBridge finish: larger type and touch targets than the runtime's defaults. */
+.assistant-state { font-size: .93rem; color: var(--ink-2); margin-bottom: 12px; }
+.assistant-note { font-size: .93rem; color: var(--ink-2); margin-top: 16px; max-width: 80ch; }
+#agent-app .ns-header { border-bottom: 0; padding-bottom: 0; }
+#agent-app .ns-chat { border-radius: 12px; }
+#agent-app .ns-msgs { padding: 20px; gap: 14px; }
+#agent-app .ns-msg { padding: 12px 16px; line-height: 1.5; }
+#agent-app .ns-consent { border-width: 1px; padding: 18px; }
+#agent-app .ns-consent-title { font-size: 1.05rem; }
+#agent-app :is(.ns-consent-sub, .ns-consent-req) { font-size: .86rem; color: #5d4a22; }
+#agent-app .ns-consent-actions button { min-height: 44px; padding: 8px 20px; font: 600 .95rem var(--font); }
+#agent-app .ns-inputbar { padding: 14px; }
+#agent-app .ns-inputbar input { min-height: 46px; font: 1rem var(--font); }
+#agent-app .ns-inputbar button { min-height: 46px; font: 600 .95rem var(--font); }
+#agent-app .ns-agents { border: 0; background: none; padding: 0; gap: 0; }
+#agent-app .ns-agents h3 { font: 600 1rem var(--font); letter-spacing: 0; text-transform: none; color: var(--ink); padding-bottom: 10px; }
+#agent-app .ns-anode { border: 0; border-top: 1px solid var(--ns-border); border-radius: 0; background: none; padding: 14px 4px; }
+#agent-app .ns-anode.active { box-shadow: none; background: #fff; }
+#agent-app .ns-anode .ns-aname { font-size: .95rem; white-space: normal; }
+#agent-app .ns-anode :is(.ns-arole, .ns-aaddr) { font-size: .82rem; }
+#agent-app .ns-settings { margin-top: 16px; border: 1px solid var(--ns-border); border-radius: 12px; background: #fff; font-size: .93rem; }
+#agent-app .ns-settings summary { padding: 14px 18px; min-height: 48px; font-weight: 600; color: var(--ink); }
+#agent-app .ns-settings-body { padding: 6px 18px 20px; gap: 12px; }
+#agent-app .ns-settings-body :is(input:not([type=checkbox]):not([type=radio]), select) { min-height: 44px; padding: 8px 12px; font: .95rem var(--font); border-color: #858fa3; }
+#agent-app .ns-settings-body button { min-height: 44px; padding: 8px 18px; font: 600 .93rem var(--font); }
+#agent-app .ns-anode .ns-aicon { display: none; }
+#agent-app .ns-settings-body :is(p, small, a, .ns-hint) { font-size: .9rem !important; line-height: 1.5; }
+#agent-app .ns-devtoggle { min-height: 36px; }
+@media (max-width: 760px) { #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 520px; } #agent-app .ns-msgs { padding: 14px; }
+  /* The progress tracks above already show each agent. The Developer view still opens here. */
+  #agent-app .ns-agents { display: none; } }

@@ -23,38 +23,52 @@ async function render() {
   );
   const list = document.querySelector("#clauses");
   list.replaceChildren(...p.clauses.map((c) => { const li = el("li"); li.id = `clause-${c.id}`; li.append(el("span", "clause-id", c.id), el("span", null, ` ${c.text}`)); return li; }));
+  document.querySelector("#policy-version").textContent = `Version ${p.version}, effective ${new Date(`${p.effective}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}.`;
   const body = document.querySelector("#art-table tbody");
   body.replaceChildren(...Object.entries(p.articulation.WMC || {}).map(([code, e]) => {
     const tr = el("tr");
     tr.append(el("td", null, `${code} · ${e.title}`), el("td", null, String(e.credits)), el("td", `tag tag-${e.type}`, e.type === "direct" ? e.equivalent : LABEL[e.type === "none" ? "none" : e.type]), el("td", "mono", e.clause));
     return tr;
   }));
+  // A link such as /#clause-ALD-3.4 arrives before the clauses exist, so follow it now.
+  if (location.hash.startsWith("#clause-")) {
+    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    target?.classList.add("linked");
+    target?.scrollIntoView({ block: "center" });
+  }
+  await assess(); // show the example's result: the same engine run as pressing the button
 }
 
 function card(title, value, clause) {
   const c = el("div", "rule-card");
-  c.append(el("p", "rule-title", title), el("p", "rule-value", value), el("p", "mono muted", `Clause ${clause}`));
+  c.append(el("dt", "rule-title", title), el("dd", "rule-value", value), el("dd", "rule-clause mono", `Clause ${clause}`));
   return c;
 }
 
-async function check(event) {
+function check(event) {
   event.preventDefault();
+  return assess();
+}
+
+async function assess() {
   const out = document.querySelector("#check-result");
-  const r = await DeskCore.assess(document.querySelector("#check-input").value);
+  const typed = document.querySelector("#check-input").value.trim();
+  // People may type only "CS110 A, PHYS101 B". Agents always send the full sentence.
+  const r = await DeskCore.assess(!typed || /\bfrom\b/i.test(typed) ? typed : `Assess transfer from WMC: ${typed}`);
   if (!r.ok) { out.replaceChildren(el("p", "error", r.reason)); return; }
-  const table = el("table");
-  const head = el("tr");
-  for (const h of ["Course", "Grade", "Outcome", "Credits", "Clause", "Reason"]) head.append(el("th", null, h));
-  table.append(el("thead"), el("tbody"));
-  table.tHead.append(head);
+  const total = el("p", "result-total");
+  total.append(el("strong", null, String(r.totals.credits_granted)), ` ${r.totals.credits_granted === 1 ? "credit" : "credits"} from ${r.courses.length} ${r.courses.length === 1 ? "course" : "courses"}`);
+  const list = el("ul", "result-list");
   for (const c of r.courses) {
-    const tr = el("tr");
-    tr.append(el("td", "mono", c.code), el("td", null, c.grade), el("td", `tag tag-${c.outcome}`, c.equivalent && c.outcome === "direct" ? c.equivalent : LABEL[c.outcome]), el("td", null, String(c.credits_granted)), el("td", "mono", c.clause), el("td", null, c.reason));
-    table.tBodies[0].append(tr);
+    const li = el("li");
+    const head = el("p", "result-head");
+    head.append(el("span", "mono", `${c.code} ${c.grade}`), el("span", `tag tag-${c.outcome}`, c.equivalent && c.outcome === "direct" ? `Counts as ${c.equivalent}` : LABEL[c.outcome]), el("span", "result-credits", `${c.credits_granted} cr`));
+    li.append(head);
+    if (c.outcome !== "direct") li.append(el("p", "muted small", c.reason));
+    li.append(el("p", "mono small muted", `Clause ${c.clause}`));
+    list.append(li);
   }
-  const wrap = el("div", "table-scroll");
-  wrap.append(table);
-  out.replaceChildren(el("p", "result-total", `${r.totals.credits_granted} credits would be granted of ${r.courses.length} courses assessed. Preliminary, not an official decision.`), wrap);
+  out.replaceChildren(total, list, el("p", "muted small", "Preliminary, not an official decision."));
   if (r.not_understood.length) out.append(el("p", "error", `Not understood: ${r.not_understood.join(", ")}`));
 }
 

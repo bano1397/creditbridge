@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d49">
   <title>CreditBridge · See which university keeps your credits</title>
   <meta name="description" content="CreditBridge asks each institution's own transfer desk how your courses would transfer, then compares the answers against their published policies. Open agentic website.">
   <link rel="icon" href="favicon.svg">
@@ -17,7 +18,7 @@
   <header class="site-header">
     <div class="wrap header-row">
       <a class="wordmark" href="./"><svg class="mark" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 19C8 4 24 4 30 19M2 19h28M16 8v11M9.5 11v8M22.5 11v8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>CreditBridge</a>
-      <nav aria-label="Main"><a href="#start">Transcript</a><a href="#choose">Institutions</a><a href="#results">Results</a><a href="#assistant">Advisor</a><a href="#how">How it works</a></nav>
+      <nav aria-label="Main"><a href="#start">Transcript</a><a href="#assistant">Agents</a><a href="#results">Results</a><a href="#how">How it works</a></nav>
     </div>
   </header>
   <main>
@@ -28,7 +29,7 @@
           <p class="lead">CreditBridge asks each university's own agent how your credits would transfer, then checks every answer against the policy that university published.</p>
           <div class="row">
             <button class="btn btn-accent" id="hero-sample" type="button">Try the sample transcript</button>
-            <a class="btn btn-quiet" href="#how">See how it works</a>
+            <button class="btn btn-quiet" id="hero-recorded" type="button">See a recorded result</button>
           </div>
           <p class="hero-privacy">Your transcript stays in this browser. Only course codes and grades are shared, and only after you agree.</p>
         </div>
@@ -39,72 +40,98 @@
       </div>
     </section>
 
-    <section id="start" class="wrap step">
-      <p class="step-num">Step 1</p>
-      <h2>Your transcript</h2>
-      <div class="row">
-        <button class="btn" id="load-sample" type="button">Use the sample transcript</button>
-        <label class="btn btn-ghost file-btn">Upload JSON or CSV<input id="upload" type="file" accept=".json,.csv,application/json,text/csv" class="sr-only"></label>
-      </div>
-      <p id="upload-error" class="error" hidden></p>
-      <div id="transcript" class="transcript" aria-live="polite"><p class="muted empty">No transcript yet. The sample has 20 courses (60 credits) from Westmere Community College, a fictional college.</p></div>
-    </section>
-
-    <section id="choose" class="wrap step">
-      <p class="step-num">Step 2</p>
-      <h2>Choose up to three institutions</h2>
-      <div id="desk-cards" class="desk-cards"></div>
-    </section>
-
-    <section id="share" class="wrap step">
-      <p class="step-num">Step 3</p>
-      <h2>Exactly what will be shared</h2>
-      <p>Each institution you allow receives only this text. No name, student ID or date of birth. Your browser will ask you before contacting each one.</p>
-      <pre id="share-preview" class="share-preview" aria-live="polite">Load a transcript first.</pre>
-      <button class="btn btn-lg" id="compare" type="button" disabled>Ask the institutions</button>
-      <p id="compare-hint" class="muted"></p>
-    </section>
-
-    <section id="results" class="wrap step">
-      <p class="step-num">Step 4</p>
-      <h2>Results</h2>
-      <div id="results-body" aria-live="polite"><p class="muted empty">Results appear here after the institutions answer.</p></div>
-    </section>
-
-    <section id="assistant" class="assistant wrap" aria-labelledby="assistant-heading">
-      <h2 id="assistant-heading">CreditBridge advisor</h2>
-      <p>The advisor contacts each institution's transfer desk for you and explains the results. Ask follow-ups such as "Why did Aldermoor reject PHYS101?"</p>
-      <p class="assistant-note">Your messages and the course data the advisor reads go to the AI model provider you choose below. Choose <strong>Connect with OpenRouter</strong> for a free model, or use your own key.</p>
-      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load.</p>
-      <div id="agent-app">
-        <div data-ns-slot="header"></div>
-        <div class="assistant-panels">
-          <div data-ns-slot="chat"></div>
-          <div data-ns-slot="agents"></div>
+    <section id="start" class="section">
+      <div class="wrap workspace">
+        <div class="work-main">
+          <div class="work-head">
+            <h2>Your transcript</h2>
+            <div class="row">
+              <button class="btn btn-small" id="load-sample" type="button">Use the sample transcript</button>
+              <label class="btn btn-ghost btn-small file-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Upload JSON or CSV<input id="upload" type="file" accept=".json,.csv,application/json,text/csv" class="sr-only"></label>
+            </div>
+          </div>
+          <p id="upload-error" class="error" role="alert" hidden></p>
+          <div id="transcript" class="transcript" aria-live="polite">
+            <div class="drop-empty">
+              <h3>Drop a transcript file here</h3>
+              <p class="muted">Use a CSV with the columns <code>code, title, credits, grade, term</code>, or a JSON file with a <code>courses</code> list. Up to 60 courses.</p>
+              <p class="muted">No file? The sample has 20 courses (60 credits) from Westmere Community College, a fictional college.</p>
+            </div>
+          </div>
         </div>
-        <div data-ns-slot="settings"></div>
+
+        <aside class="work-side" aria-label="Your request">
+          <section id="choose">
+            <h3>Universities to ask</h3>
+            <div id="desk-cards" class="desk-list"></div>
+          </section>
+          <section id="share">
+            <h3>Exactly what each one receives</h3>
+            <pre id="share-preview" class="share-preview" aria-live="polite" tabindex="0" aria-label="The request text">Load a transcript first.</pre>
+            <p class="never"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"/></svg>Never shared: your name, student ID or date of birth.</p>
+            <button class="btn btn-accent btn-wide" id="compare" type="button" disabled>Ask the universities</button>
+            <p id="compare-hint" class="hint" role="status"></p>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="assistant" class="section soft assistant" aria-labelledby="assistant-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="assistant-heading">Watch the agents work</h2>
+          <p>Your advisor contacts each university's agent on that university's own website. You approve every contact first. Afterwards, ask follow-ups such as "Why did Aldermoor reject PHYS101?"</p>
+        </div>
+        <ol id="progress" class="tracks" aria-label="Progress for each university" aria-live="polite"></ol>
+        <p id="assistant-status" role="status" class="assistant-state">Connecting the assistant… If this message stays, the assistant could not load.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+        <p class="assistant-note">Your messages and the course data the advisor reads go to the AI model provider you choose in the settings. Choose <strong>Connect with OpenRouter</strong> for a free model, or use your own key.</p>
+      </div>
+    </section>
+
+    <section id="results" class="section results-band">
+      <div class="wrap" id="results-body" aria-live="polite">
+        <div class="results-empty">
+          <h2>Your credit bridge appears here</h2>
+          <p>Once the universities answer, you'll see how many credits each one keeps and why.</p>
+          <button class="btn btn-quiet" id="empty-recorded" type="button">See a recorded result</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="courses" class="section" hidden>
+      <div class="wrap" id="courses-body"></div>
+    </section>
+
+    <section id="how" class="section soft">
+      <div class="wrap">
+        <div class="section-head"><h2>Four separate websites, one straight answer</h2><p>CreditBridge keeps no copy of anyone's rules. Each university publishes its own policy and its own agent, on its own site.</p></div>
+        <ol class="how">
+          <li><h3>You agree first</h3><p>Only course codes and grades leave this page, and only to universities you allow. A university you decline gets no request.</p></li>
+          <li><h3>Their agent answers</h3><p>The university's agent is loaded from its own website by URL. It uses that site's own rules and runs on the AI model you choose.</p></li>
+          <li><h3>We check the number</h3><p>CreditBridge recalculates each answer from the published policy and flags any difference. AI explains the result but never sets it.</p></li>
+          <li><h3>You see the reason</h3><p>Every decision links to the exact policy clause behind it, so you know what to ask the registrar.</p></li>
+        </ol>
+        <div class="sites"><h3>Visit the university websites</h3><ul id="site-links"></ul></div>
       </div>
     </section>
 
     <dialog id="evidence" aria-labelledby="evidence-title">
-      <div class="dialog-head"><h2 id="evidence-title">Evidence</h2><form method="dialog"><button class="btn ghost" aria-label="Close">Close</button></form></div>
+      <div class="dialog-head"><h2 id="evidence-title">Evidence</h2><form method="dialog"><button class="btn btn-ghost btn-small">Close</button></form></div>
       <div id="evidence-body"></div>
     </dialog>
-
-    <section id="how" class="wrap">
-      <h2>How it works</h2>
-      <ol class="how">
-        <li><strong>Each institution runs its own transfer desk</strong> on its own website: its own published policy, its own agent, its own rules engine.</li>
-        <li><strong>Your advisor asks them</strong> through the open agentic web: the institution's agent network is loaded by URL and runs in your browser, on your chosen AI model, after you agree.</li>
-        <li><strong>Every number is checked.</strong> CreditBridge recomputes each answer from the institution's published policy and flags any difference.</li>
-        <li><strong>You stay in charge.</strong> Only codes and grades leave, and only to institutions you allow. Anything that cannot be undone asks you first.</li>
-      </ol>
-    </section>
   </main>
   <footer class="site-footer">
     <div class="wrap">
-      <p><strong>For AI agents:</strong> CreditBridge's agent network is <a href="agent-manifest.json">creditbridge_planner</a>. The institution desks are open agentic websites any site can call.</p>
-      <p class="muted">Built by Shehar Bano for the Open Agentic Web Challenge. Open source. Fictional institutions and demonstration data.</p>
+      <p><strong>For AI agents:</strong> CreditBridge's agent network is <a href="agent-manifest.json">creditbridge_planner</a>. The university desks are open agentic websites that any site can call.</p>
+      <p>Built by Shehar Bano for the Open Agentic Web Challenge. Open source. Fictional institutions and demonstration data.</p>
     </div>
   </footer>
 </body>

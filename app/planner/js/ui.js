@@ -1,47 +1,52 @@
 // Renders the planner page from App.page state. Text only: nothing is ever inserted as HTML.
 import { App, Planner } from "./planner.js";
 import { DESKS } from "./desks.js";
+import { $, el, button, icon } from "./dom.js";
 import { creditBridge } from "./bridge.js";
 import { EXAMPLE } from "./example.js";
+import { RECORDED } from "./recorded.js";
 
-const $ = (s) => document.querySelector(s);
-const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = String(text); return n; };
-const LABEL = { direct: "Direct", elective: "Elective", not_recognised: "Not recognised", uncertain: "Needs review" };
+const LABEL = { direct: "Direct match", elective: "Elective credit", not_recognised: "Not recognised", uncertain: "Needs review" };
+const MARK = { direct: "check", elective: "plus", not_recognised: "cross", uncertain: "help" };
 const page = App.page;
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const view = { focus: null, onlyDisagreements: true, bridgeKey: "" };
+const go = (id) => $(id).scrollIntoView({ block: "start" });
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const deskFor = (institution) => DESKS.find((d) => d.name === institution);
+const titleOf = (code) => page.transcript.courses.find((c) => c.code === code)?.title || "";
 
+/* ---------- Transcript ---------- */
 function renderTranscript() {
-  const box = $("#transcript");
   const t = page.transcript;
   if (!t) return;
   const total = t.courses.reduce((s, c) => s + c.credits, 0);
-  const head = el("p");
-  head.append(el("strong", null, `${t.courses.length} courses · ${total} credits · from ${t.source}`), " ");
-  if (t.demo) head.append(el("span", "badge", "Demonstration data"));
-  const table = el("table");
-  const tr = el("tr");
-  for (const h of ["Code", "Course", "Credits", "Grade", "Term"]) { const th = el("th", null, h); th.scope = "col"; tr.append(th); }
-  table.append(el("thead"), el("tbody")); table.tHead.append(tr);
-  for (const c of t.courses) {
-    const r = el("tr");
-    r.append(el("td", "mono", c.code), el("td", null, c.title), el("td", null, c.credits), el("td", null, c.grade), el("td", "muted", c.term));
-    table.tBodies[0].append(r);
+  const terms = new Map();
+  for (const c of t.courses) { const k = c.term || "Courses"; if (!terms.has(k)) terms.set(k, []); terms.get(k).push(c); }
+  const summary = el("p", "sheet-summary", [el("strong", null, `${plural(t.courses.length, "course")}, ${total} credits`), ` from ${t.source}`]);
+  if (t.demo) summary.append(el("span", "badge", "Demonstration data"));
+  const sheet = el("div", "sheet"); sheet.tabIndex = 0; sheet.setAttribute("role", "region"); sheet.setAttribute("aria-label", "Courses by term");
+  for (const [term, courses] of terms) {
+    const list = el("ul", "term-list");
+    for (const c of courses) {
+      const grade = el("span", "grade", [el("span", "sr-only", "grade "), c.grade]);
+      list.append(el("li", null, [el("span", "mono code", c.code), el("span", "title", c.title), el("span", "sr-only", `${c.credits} credits, `), grade]));
+    }
+    sheet.append(el("section", "term", [el("h3", null, [term, el("span", "muted", plural(courses.reduce((s, c) => s + c.credits, 0), "credit"))]), list]));
   }
-  const scroll = el("div", "table-scroll"); scroll.append(table);
-  const privacy = el("p", "muted", "This transcript stays in this browser tab. Your name and student ID are never shared.");
-  box.replaceChildren(head, privacy, scroll);
+  $("#transcript").replaceChildren(summary, sheet);
 }
 
+/* ---------- Universities and the request ---------- */
 function renderDesks() {
   const box = $("#desk-cards");
   if (box.childElementCount) { for (const i of box.querySelectorAll("input")) i.checked = page.selected.has(i.value); return; }
   for (const d of DESKS) {
-    const label = el("label", "desk-card"); label.style.setProperty("--desk", d.color);
     const input = el("input"); input.type = "checkbox"; input.value = d.slug; input.checked = page.selected.has(d.slug);
     input.addEventListener("change", () => page.setSelected([...box.querySelectorAll("input:checked")].map((i) => i.value)));
-    const link = el("a", null, "Visit its transfer desk"); link.href = d.origin + "/"; link.target = "_blank"; link.rel = "noopener";
-    label.append(input, el("span", "name", d.name), el("span", "host", `${new URL(d.origin).host} · fictional`), link);
+    const label = el("label", `desk-row desk-${d.slug}`, [input, el("span", "swatch"), el("span", "desk-text", [el("span", "name", d.name), el("span", "host", new URL(d.origin).host)])]);
     box.append(label);
+    const link = el("a", null, d.name); link.href = `${d.origin}/`; link.target = "_blank"; link.rel = "noopener";
+    $("#site-links").append(el("li", `desk-${d.slug}`, [el("span", "swatch"), link, el("span", "muted small", new URL(d.origin).host)]));
   }
 }
 
@@ -50,122 +55,188 @@ function renderShare() {
   $("#share-preview").textContent = req ?? "Load a transcript first.";
   const n = page.selected.size;
   $("#compare").disabled = !req || n === 0;
-  $("#compare").textContent = n ? `Ask ${n} institution${n > 1 ? "s" : ""}` : "Select an institution";
+  $("#compare").textContent = n ? `Ask ${n === 1 ? "1 university" : `${n} universities`}` : "Choose a university";
+}
+
+/* ---------- Live progress: permission, answer, check ---------- */
+const STAGES = ["You allow it", "Its agent answers", "We check the policy"];
+const REACHED = { waiting: 0, asking: 1, done: 3, declined: 0, error: 1 };
+
+function renderProgress() {
+  const items = page.selectedDesks().map((d) => {
+    const s = page.status.get(d.slug);
+    const state = s?.state ?? "idle";
+    const reached = REACHED[state] ?? -1;
+    const steps = el("ol", "stages");
+    STAGES.forEach((name, i) => {
+      const cls = i < reached ? "past" : i === reached && (state === "waiting" || state === "asking") ? "now" : i === reached && (state === "declined" || state === "error") ? "stopped" : "";
+      steps.append(el("li", cls, [el("span", "stage-dot", cls === "past" ? [icon("check")] : cls === "stopped" ? [icon("cross")] : null), name, el("span", "sr-only", cls === "past" ? ", done" : cls === "now" ? ", in progress" : cls === "stopped" ? ", stopped" : "")]));
+    });
+    return el("li", `track ${state} desk-${d.slug}`, [el("h3", null, d.short), steps, el("p", "track-detail", s?.detail || (state === "waiting" ? "Waiting for your answer on the consent card." : "Not asked yet."))]);
+  });
+  $("#progress").replaceChildren(...items);
+}
+
+/* ---------- Results: the student's own credit bridge ---------- */
+function headline(paths, earned) {
+  const short = (p) => deskFor(p.institution).short;
+  const [a, b] = paths;
+  if (!b) return `${short(a)} keeps ${a.credits_granted} of your ${earned} credits.`;
+  if (a.credits_granted === b.credits_granted) return `${short(a)} and ${short(b)} both keep ${a.credits_granted} of your ${earned} credits.`;
+  return `${short(a)} keeps the most: ${a.credits_granted} of your ${earned} credits.`;
 }
 
 function renderResults() {
   const box = $("#results-body");
-  if (page.status.size === 0) return;
+  const has = page.results.size > 0;
+  $("#courses").hidden = !has;
+  if (!has) { view.bridgeKey = ""; if (!box.querySelector(".results-empty")) box.replaceChildren(emptyResults); return; }
+  const comp = page.comparison();
+  const earned = page.transcript.courses.reduce((s, c) => s + c.credits, 0);
+  const rows = comp.pathways.map((p) => {
+    const d = deskFor(p.institution);
+    const v = page.verification(d.slug);
+    const t = page.results.get(d.slug).totals;
+    const text = { verified: page.recorded ? "Matched its published policy" : "Matches its published policy", mismatch: `Differs: ${v.differences.join("; ")}`, unverified: "Calculated from its published policy" }[v.state];
+    return { name: d.name, slug: d.slug, kept: p.credits_granted, note: `${t.not_recognised_courses} not recognised, ${t.uncertain_courses} to review. Limit ${t.max_transfer_credits}.`, check: { state: v.state, text } };
+  });
+  // Redraw only when the result changes, so the animation does not replay on every update.
+  const key = JSON.stringify([rows, [...page.status], page.recorded?.date]);
+  if (key === view.bridgeKey) return;
+  view.bridgeKey = key;
   const parts = [];
-  const list = el("ul", "status-list");
-  for (const d of page.selectedDesks()) {
-    const s = page.status.get(d.slug) || { state: "waiting", detail: "Waiting for your answer on the consent card…" };
-    const li = el("li"); li.append(el("span", `dot ${s.state}`), el("strong", null, d.name), el("span", "muted", s.detail));
-    list.append(li);
-  }
-  parts.push(list);
-  const done = [...page.results.entries()];
-  if (done.length) {
-    parts.push(el("p", "muted", "Preliminary assessments under each institution's published policy. Only each registrar makes the official decision."));
-    const cards = el("div", "summary-cards");
-    for (const [slug, r] of done) {
-      const d = DESKS.find((x) => x.slug === slug);
-      const v = page.verification(slug);
-      const c = el("div", "summary-card"); c.style.setProperty("--desk", d.color);
-      c.append(el("p", "muted", r.institution.name), el("p", "big", `${r.totals.credits_granted} credits`),
-        el("p", null, `${r.totals.not_recognised_courses} not recognised · ${r.totals.uncertain_courses} need review · limit ${r.totals.max_transfer_credits}`));
-      const vt = { verified: "✓ Desk's answer matches its published policy", mismatch: `⚠ ${v.differences.join("; ")}`, unverified: "Checked against the published policy (no desk totals received)" }[v.state];
-      c.append(el("p", `verify ${v.state}`, vt));
-      cards.append(c);
-    }
-    parts.push(cards);
-    const comp = page.comparison();
-    if (comp.pathways.length > 1) {
-      parts.push(el("h3", null, "Which institution keeps the most credit"));
-      const ol = el("ol", "pathways");
-      for (const p of comp.pathways) {
-        const li = el("li", p.rank === 1 ? "best" : "");
-        li.append(el("strong", null, p.institution), el("span", null, ` ${p.credits_granted} credits`),
-          el("span", "muted", p.to_review.length ? ` · ask the registrar about ${p.to_review.join(", ")}` : " · nothing left to review"));
-        ol.append(li);
-      }
-      parts.push(ol);
-    }
-    if (comp.disagreements.length) {
-      parts.push(el("h3", null, `Where they disagree (${comp.disagreements.length} courses)`));
-      const dl = el("div", "disagreements");
-      for (const d of comp.disagreements) {
-        const det = el("details"); det.append(el("summary", "mono", d.code));
-        const ul = el("ul"); for (const v of d.views) ul.append(el("li", null, v)); det.append(ul);
-        const ask = el("button", "link-btn", "Ask the advisor to explain this");
-        ask.type = "button";
-        ask.addEventListener("click", () => askAdvisor(`Why do the institutions disagree about ${d.code}? Use get_comparison and quote the clauses.`));
-        det.append(ask); dl.append(det);
-      }
-      parts.push(dl);
-    }
-    parts.push(el("h3", null, "Course by course"));
-    const table = el("table", "matrix");
-    const hr = el("tr"); hr.append(el("th", null, "Course"));
-    for (const [, r] of done) { const th = el("th", null, r.institution.name); th.scope = "col"; hr.append(th); }
-    table.append(el("thead"), el("tbody")); table.tHead.append(hr);
-    const disagree = new Set(comp.disagreements.map((d) => d.code));
-    for (const c of page.transcript.courses) {
-      const tr = el("tr", disagree.has(c.code) ? "disagree" : "");
-      const th = el("th", "mono", `${c.code} (${c.grade})`); th.scope = "row"; tr.append(th);
-      for (const [, r] of done) {
-        const o = r.outcomes.find((x) => x.code === c.code);
-        const td = el("td", `cell ${o.outcome}`);
-        const btn = el("button", "cell-btn", o.outcome === "direct" ? o.equivalent : LABEL[o.outcome]);
-        btn.type = "button";
-        btn.setAttribute("aria-label", `${c.code} at ${r.institution.name}: ${LABEL[o.outcome] ?? o.outcome}. Show evidence`);
-        btn.append(el("span", "clause", o.clauses.join(" ")));
-        btn.addEventListener("click", () => showEvidence(c, r, o));
-        td.append(btn); tr.append(td);
-      }
-      table.tBodies[0].append(tr);
-    }
-    const scroll = el("div", "table-scroll"); scroll.append(table); parts.push(scroll);
-  }
+  if (page.recorded) parts.push(el("p", "recorded", [el("strong", null, `Recorded on ${page.recorded.date}.`), ` A real run on the live sites with a free AI model (${page.recorded.model}). It took about ${page.recorded.seconds} seconds. Nothing is being contacted now.`]));
+  parts.push(el("h2", null, headline(comp.pathways, earned)), creditBridge({ earned, courses: page.transcript.courses.length, rows }));
+  const not = page.selectedDesks().filter((d) => !page.results.has(d.slug) && page.status.get(d.slug));
+  if (not.length) parts.push(el("ul", "not-asked", not.map((d) => el("li", null, [el("strong", null, d.name), ` ${page.status.get(d.slug).detail || "Waiting for your answer on the consent card."}`]))));
+  parts.push(el("p", "preliminary", "Preliminary assessments under each university's published policy. Only the registrar makes the official decision."));
+  if (page.recorded) parts.push(button("btn btn-accent", "Run it live with the sample", () => { page.clearRun(); page.changed(); go("#start"); }));
   box.replaceChildren(...parts);
 }
 
-function showEvidence(course, r, o) {
-  const dlg = $("#evidence");
-  const body = el("div");
-  body.append(el("p", "muted", r.institution.name), el("h3", "mono", `${course.code} · grade ${course.grade}`),
-    el("p", `cell ${o.outcome} pill`, o.outcome === "direct" ? `Counts as ${o.equivalent}` : LABEL[o.outcome]),
-    el("p", null, o.reason));
-  for (const ev of o.evidence || []) {
-    const q = el("blockquote"); q.append(el("strong", "mono", ev.id), el("span", null, ` ${ev.text ?? "Clause text not published."}`)); body.append(q);
+/* ---------- Course decisions ---------- */
+const isLimit = (o) => o.outcome === "not_recognised" && /credit limit/.test(o.reason);
+const verdict = (o) => (o.outcome === "direct" ? `Counts as ${o.equivalent}` : isLimit(o) ? "Over the credit limit" : LABEL[o.outcome]);
+const mark = (o) => el("span", `mark-dot ${o.outcome}`, [icon(MARK[o.outcome])]);
+
+function renderCourses() {
+  if (!page.results.size) return;
+  const comp = page.comparison();
+  const results = comp.pathways.map((p) => page.results.get(deskFor(p.institution).slug));
+  const codes = comp.disagreements.map((d) => d.code);
+  const outcome = (r, code) => r.outcomes.find((o) => o.code === code);
+  if (!codes.includes(view.focus)) {
+    // Start with a course where a rule, not the credit limit, makes the difference.
+    view.focus = (page.recorded && codes.includes(page.recorded.advisor.code) && page.recorded.advisor.code)
+      || codes.find((c) => results.some((r) => outcome(r, c).outcome === "direct") && results.some((r) => outcome(r, c).outcome === "not_recognised" && !isLimit(outcome(r, c)))) || codes[0] || null;
   }
-  body.append(el("p", "muted small", "Taken from the institution's published policy.json and recomputed in this browser. Preliminary, not an official decision."));
-  $("#evidence-body").replaceChildren(body);
-  dlg.showModal();
+  const parts = [];
+
+  if (view.focus) {
+    parts.push(el("div", "section-head", [el("h2", null, `They disagree on ${plural(codes.length, "course")}`), el("p", null, "Choose a course to compare the answers and the exact rule behind each one.")]));
+    const chips = el("div", "chips"); chips.setAttribute("role", "group"); chips.setAttribute("aria-label", "Courses with different answers");
+    for (const c of codes) {
+      const b = button("chip mono", c, () => { view.focus = c; renderCourses(); $(`.chip[data-code="${c}"]`).focus({ preventScroll: true }); });
+      b.dataset.code = c; b.setAttribute("aria-pressed", String(c === view.focus)); chips.append(b);
+    }
+    const course = page.transcript.courses.find((c) => c.code === view.focus);
+    const compare = el("div", "versus"); compare.style.setProperty("--n", results.length);
+    for (const r of results) {
+      const o = outcome(r, view.focus);
+      compare.append(el("article", `side desk-${deskFor(r.institution.name).slug}`, [
+        el("p", "side-name", r.institution.name),
+        el("p", `side-verdict ${o.outcome}`, [mark(o), verdict(o)]),
+        o.outcome === "direct" ? null : el("p", null, o.reason),
+        ...(o.evidence || []).map((ev) => el("blockquote", null, [el("p", null, ev.text ?? "Clause text not published."), el("cite", "mono", `Clause ${ev.id}`)])),
+      ]));
+    }
+    const foot = el("div", "spot-foot");
+    if (page.recorded?.advisor.code === view.focus) foot.append(el("div", "said", [el("p", "said-who", "From the advisor's answer in the recorded run"), el("p", null, page.recorded.advisor.answer)]));
+    const code = view.focus;
+    foot.append(button("btn btn-ghost", "Ask the advisor to explain this", () => askAdvisor(`Why do the institutions disagree about ${code}? Use get_comparison and quote the clauses.`)));
+    parts.push(chips, el("div", "spotlight", [el("div", "spot-head", [el("p", "spot-code", course.code), el("p", null, [el("strong", null, course.title || course.code), el("br"), el("span", "muted", `Grade ${course.grade}, ${course.credits} credits`)])]), compare, foot]));
+  } else if (results.length > 1) {
+    parts.push(el("div", "section-head", [el("h2", null, "They agree on every course"), el("p", null, "Each course gets the same kind of answer from every university you asked.")]));
+  }
+
+  const only = view.onlyDisagreements && codes.length > 0;
+  const filter = el("div", "filter"); filter.setAttribute("role", "group"); filter.setAttribute("aria-label", "Courses to show");
+  if (codes.length) for (const [text, val] of [[`Disagreements (${codes.length})`, true], [`All courses (${page.transcript.courses.length})`, false]]) {
+    const b = button("seg", text, () => { view.onlyDisagreements = val; renderCourses(); [...document.querySelectorAll(".seg")][val ? 0 : 1].focus({ preventScroll: true }); });
+    b.setAttribute("aria-pressed", String(only === val)); filter.append(b);
+  }
+  parts.push(el("div", "table-head", [el(view.focus ? "h3" : "h2", null, "Every decision, with its rule"), filter]));
+  const table = el("table", "matrix");
+  const hr = el("tr"); const h0 = el("th", null, "Course"); h0.scope = "col"; hr.append(h0);
+  for (const r of results) { const th = el("th", null, deskFor(r.institution.name).short); th.scope = "col"; hr.append(th); }
+  table.append(el("thead"), el("tbody")); table.tHead.append(hr);
+  for (const c of page.transcript.courses.filter((x) => !only || codes.includes(x.code))) {
+    const th = el("th", null, [el("span", "mono", c.code), el("span", "row-title", titleOf(c.code)), el("span", "row-grade", `Grade ${c.grade}`)]); th.scope = "row";
+    const tr = el("tr", null, [th]);
+    for (const r of results) {
+      const o = outcome(r, c.code);
+      const b = button("cell-btn", null, () => showEvidence(c, r, o));
+      b.append(mark(o), el("span", null, [el("span", "cell-main", o.outcome === "direct" ? o.equivalent : verdict(o)), " ", el("span", "clause", o.clauses.join(", ")), el("span", "sr-only", ` ${c.code} at ${r.institution.name}, show evidence`)]));
+      tr.append(el("td", null, [b]));
+    }
+    table.tBodies[0].append(tr);
+  }
+  const scroll = el("div", "table-scroll", [table]); scroll.tabIndex = 0; scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "Decisions by course");
+  parts.push(scroll);
+  $("#courses-body").replaceChildren(...parts);
+}
+
+function showEvidence(course, r, o) {
+  const d = deskFor(r.institution.name);
+  const doc = el("div", `policy-page desk-${d.slug}`, [
+    el("p", "policy-of", [el("strong", null, r.institution.name), el("br"), `Published transfer policy, version ${r.policy_version}`]),
+    el("p", "policy-course", [el("span", "mono", course.code), ` ${course.title}, grade ${course.grade}`]),
+    el("p", `side-verdict ${o.outcome}`, [mark(o), verdict(o)]),
+    o.outcome === "direct" ? null : el("p", null, o.reason),
+  ]);
+  for (const ev of o.evidence || []) {
+    const link = el("a", null, "Read it on the university's site"); link.href = `${d.origin}/#clause-${ev.id}`; link.target = "_blank"; link.rel = "noopener";
+    doc.append(el("blockquote", null, [el("p", null, ev.text ?? "Clause text not published."), el("cite", null, [el("span", "mono", `Clause ${ev.id}`), link])]));
+  }
+  doc.append(el("p", "muted small", page.recorded ? "From the recorded run. Preliminary, not an official decision." : "Taken from the university's published policy.json and recalculated in this browser. Preliminary, not an official decision."));
+  $("#evidence-body").replaceChildren(doc);
+  $("#evidence").showModal();
+}
+$("#evidence").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+function openSettings() {
+  const s = $("#agent-app .ns-settings");
+  if (!s) return;
+  s.open = true; s.scrollIntoView({ block: "center" });
 }
 
 function askAdvisor(text) {
-  const input = document.querySelector("#ns-input");
+  const input = $("#ns-input");
   if (!input) return;
   input.value = text;
   input.dispatchEvent(new Event("input", { bubbles: true }));
-  document.querySelector("#assistant").scrollIntoView({ behavior: "smooth", block: "start" });
-  input.focus();
+  $("#agent-app").scrollIntoView({ block: "center" });
+  input.focus({ preventScroll: true });
 }
 
-function render() { renderTranscript(); renderDesks(); renderShare(); renderResults(); }
+/* ---------- Start ---------- */
+const emptyResults = $("#results-body .results-empty");
+function render() { renderTranscript(); renderDesks(); renderShare(); renderProgress(); renderResults(); renderCourses(); }
 page.onChange(render);
 render();
-
 $("#hero-bridge").append(creditBridge(EXAMPLE));
-$("#hero-sample").addEventListener("click", async () => {
-  await page.loadSample();
-  document.querySelector("#start").scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" });
-});
-$("#load-sample").addEventListener("click", () => page.loadSample());
-$("#upload").addEventListener("change", async (e) => {
+
+const say = (text) => $("#compare-hint").replaceChildren(text);
+const sample = async () => { await page.loadSample(); say(""); };
+const recorded = async () => { view.focus = null; await page.loadRecorded(RECORDED); go("#results"); };
+$("#load-sample").addEventListener("click", sample);
+$("#hero-sample").addEventListener("click", async () => { await sample(); go("#start"); });
+$("#hero-recorded").addEventListener("click", recorded);
+$("#empty-recorded").addEventListener("click", recorded);
+
+async function readFile(file) {
   const err = $("#upload-error"); err.hidden = true;
-  const file = e.target.files[0]; if (!file) return;
+  if (!file) return;
   const fail = (msg) => { err.textContent = msg; err.hidden = false; };
   if (file.size > 200 * 1024) return fail("The file is too large (max 200 KB).");
   const text = await file.text();
@@ -173,23 +244,43 @@ $("#upload").addEventListener("change", async (e) => {
   if (/\.csv$/i.test(file.name)) { const p = Planner.parseCsv(text); if (!p.ok) return fail(p.reason); data = p.data; }
   else { try { data = JSON.parse(text); } catch { return fail("The JSON file could not be read."); } }
   const r = page.setTranscript(data); if (!r.ok) fail(r.reason);
-});
+}
+$("#upload").addEventListener("change", async (e) => { await readFile(e.target.files[0]); e.target.value = ""; });
+const drop = $("#transcript");
+for (const t of ["dragenter", "dragover"]) drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); });
+for (const t of ["dragleave", "drop"]) drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); });
+drop.addEventListener("drop", (e) => readFile(e.dataTransfer.files[0]));
+
 $("#compare").addEventListener("click", async () => {
-  const hint = $("#compare-hint");
-  if (!App.ask) { hint.textContent = "Set up an AI model in the advisor section below first (a free model works)."; return; }
+  if (!App.ask) return say("The assistant is still loading, or could not load. Reload the page and try again.");
+  if (App.needsKey?.()) {
+    say("First connect an AI model: a free one works. ");
+    $("#compare-hint").append(button("link-btn", "Open AI model settings", openSettings));
+    return;
+  }
   const desks = page.selectedDesks();
-  for (const d of desks) page.status.set(d.slug, { state: "waiting", detail: "Waiting for your answer on the consent card…" });
-  page.results.clear(); page.reported.clear(); page.sentRequests.clear(); page.changed();
+  page.clearRun();
+  for (const d of desks) page.status.set(d.slug, { state: "waiting", detail: "" });
+  page.changed();
   $("#compare").disabled = true;
-  hint.textContent = "Answer the consent cards in the advisor panel. Each institution's own agent then runs in this browser.";
-  document.querySelector("#assistant").scrollIntoView({ behavior: "smooth", block: "start" });
+  say("Answer the permission cards below. Each university's own agent then runs in this browser.");
+  go("#assistant");
   try {
     await App.ask(desks, page.requestText());
-    hint.textContent = "Done. Ask the advisor to explain any result.";
-    document.querySelector("#results").scrollIntoView({ behavior: "smooth", block: "start" });
+    say("Done. Ask the advisor to explain any result.");
+    if (page.results.size) go("#results");
   } catch (e) {
-    hint.textContent = `Something went wrong: ${e.message}`;
+    say(`Something went wrong: ${e.message}`);
   } finally {
     renderShare();
   }
 });
+
+// Mark the section being read in the navigation.
+const links = [...document.querySelectorAll(".site-header nav a")];
+const seen = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) for (const a of links) {
+    if (a.hash === `#${e.target.id}`) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+  }
+}, { rootMargin: "-45% 0px -50% 0px" });
+for (const a of links) seen.observe($(a.hash));

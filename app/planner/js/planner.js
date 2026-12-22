@@ -17,6 +17,7 @@ export class Planner {
     this.toolRan = new Set();    // slugs whose own assessment tool succeeded in this request
     this.reported = new Map();   // slug -> {source: "desk-tool"|"agent", totals}
     this.sentRequests = new Map(); // slug -> request text the runtime actually sent
+    this.recorded = null;        // details of the recorded run while it is on screen
     this.reviews = [];
     this.listeners = new Set();
   }
@@ -42,9 +43,29 @@ export class Planner {
     const check = Planner.validateTranscript(data);
     if (!check.ok) return check;
     this.transcript = check.transcript;
-    this.results.clear(); this.reported.clear(); this.status.clear(); this.sentRequests.clear();
+    this.clearRun();
     this.changed();
     return { ok: true };
+  }
+
+  /** Forget the last comparison, live or recorded. */
+  clearRun() {
+    this.recorded = null;
+    this.results.clear(); this.reported.clear(); this.status.clear(); this.sentRequests.clear(); this.toolRan.clear();
+  }
+
+  /** Show a recorded run of the sample transcript. No institution is contacted. */
+  async loadRecorded(rec) {
+    await this.loadSample();
+    this.recorded = { date: rec.date, model: rec.model, seconds: rec.seconds, advisor: rec.advisor };
+    this.selected = new Set(DESKS.map((d) => d.slug));
+    for (const [slug, result] of Object.entries(rec.results)) {
+      this.results.set(slug, result);
+      this.reported.set(slug, { kind: "recorded", totals: result.totals });
+      this.status.set(slug, { state: "done", detail: "Answered and matched its published policy in the recorded run." });
+    }
+    for (const slug of rec.declined) this.status.set(slug, { state: "declined", detail: "Declined in the recorded run, so it was not asked." });
+    this.changed();
   }
 
   static validateTranscript(data) {
@@ -120,6 +141,7 @@ export class Planner {
 
   /** Called by the consent hook: remember the student's decision per host. */
   recordConsent(host, decision) {
+    if (this.recorded) this.clearRun(); // live answers never mix with recorded ones
     this.consent.set(host, decision);
     const d = Planner.deskByHost(host);
     if (d) this.setStatus(d.slug, decision === "decline" ? "declined" : "asking", decision === "decline" ? "You declined, so this institution was not asked." : "Asking the institution's own agent…");
@@ -222,6 +244,7 @@ export class Planner {
     const results = [...this.results.values()];
     return {
       ok: results.length > 0,
+      ...(this.recorded ? { recorded_run: `These results are from a recorded run on ${this.recorded.date}. Tell the student they are not live.` } : {}),
       preliminary_notice: "Preliminary assessments from each institution's published policy. Only each institution's registrar makes the official decision.",
       institutions: [...this.results.entries()].map(([slug, r]) => ({ name: r.institution.name, totals: r.totals, verification: this.verification(slug).state })),
       disagreements: findDisagreements(results).map((d) => ({ code: d.code, views: d.views.map((v) => `${v.institution}: ${v.outcome}${v.equivalent ? ` (${v.equivalent})` : ""} – ${v.reason} [${v.clauses.join(" ")}]`) })),

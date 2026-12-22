@@ -10,7 +10,7 @@
 | Accessibility | @axe-core/playwright | automated contrast/ARIA checks | free |
 | Hosting | **Cloudflare Pages**, 4 projects (4 origins on *.pages.dev) | separate origins needed for real cross-site consent; `_headers` support matches the skill docs; HTTPS | free plan, no card required (to re-verify at sign-up); fallback: Vercel (CLI installed) or Netlify |
 | Deploy | `npx wrangler pages deploy` (Shehar Bano logs in herself) | scriptable | free |
-| Source | GitHub public repo, bano1397 over SSH | required public repo, Apache-2.0 or MIT | SSH verified as bano1397. **Do not use `gh`: it is logged in as another account** |
+| Source | GitHub public repo, bano1397 over SSH | required public repo, Apache-2.0 or MIT | SSH verified as bano1397. **Do not use `gh`: it uses a different account** |
 | CI | GitHub Actions (public repo) | lint + unit + build --check on push | free for public repos |
 | LLM dev testing | **Ollama local** (unlimited, offline) | small-model test; no cost | needs about 3–5 GB disk; check before pulling |
 | LLM live/demo | OpenRouter `:free` models (CORS ✔) | the runtime has "Connect with OpenRouter" (no key copy) | 20 req/min, 50 req/day without credits; one Compare ≈ 10–20 requests (to measure) |

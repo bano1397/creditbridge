@@ -1,0 +1,12 @@
+{
+  "about": "Facts of one real run on the live sites, checked against docs/TEST-REPORT.md (run 4). The per-course outcomes are recalculated at build time and must match these totals.",
+  "date": "22 December 2026",
+  "model": "nvidia/nemotron-3.5-lightning:free",
+  "seconds": 32,
+  "allowed": { "aldermoor": 30, "brightwater": 45 },
+  "declined": ["larchfield"],
+  "advisor": {
+    "code": "PHYS101",
+    "answer": "Aldermoor University marks it not recognised because the source course lacks a laboratory component, citing clauses ALD-3.4 ALD-2.1. Brightwater Institute of Technology grants direct credit as PH 110, citing clause BWT-1."
+  }
+}

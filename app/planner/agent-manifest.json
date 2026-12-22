@@ -20,7 +20,7 @@
   "allowed_peers": __DESK_ORIGINS__,
   "peer_policy": { "mode": "closed", "deny_origins": [], "note": "CreditBridge calls only the institution desks in allowed_peers, each after the student agrees on a card." },
   "agent_mcp": { "protocol": "nsdeploy-agent-mcp/v1", "network": "creditbridge_planner", "front_man": "creditbridge_advisor", "available": false, "reason": "This is a static bundle; a public MCP facade requires an application host." },
-  "theme": { "primary": "#1d4ed8" },
+  "theme": { "primary": "#101d49" },
   "linking": {
     "protocol": "nsdeploy-link/v1",
     "exports": [ { "network": "creditbridge_planner", "front_man": "creditbridge_advisor", "aliases": ["creditbridge_planner", "creditbridge_advisor"], "url": "creditbridge_planner" } ],

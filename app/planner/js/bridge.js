@@ -1,13 +1,14 @@
 // The credit bridge: how many of the credits earned each institution keeps.
 // Used by the first screen (calculated example) and the results. Text only, never HTML strings.
+import { el, icon } from "./dom.js";
+
 const NS = "http://www.w3.org/2000/svg";
-const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = String(text); return n; };
 
 const ROW = 100;   // height of one institution's row, in drawing units
 const FULL = 72;   // height that stands for every credit earned
 
 /**
- * @param {{earned: number, courses: number, rows: {name: string, slug: string, kept: number, note: string}[]}} data
+ * @param {{earned: number, courses: number, rows: {name: string, slug: string, kept: number, note: string, check?: {state: string, text: string}}[]}} data
  * @returns {HTMLElement}
  */
 export function creditBridge({ earned, courses, rows }) {
@@ -43,6 +44,7 @@ export function creditBridge({ earned, courses, rows }) {
     const text = el("div", "bridge-text");
     const num = el("p", "bridge-num", r.kept); num.append(el("span", "bridge-of", ` of ${earned}`));
     text.append(el("p", "bridge-label", r.name), num, el("p", "bridge-note", r.note));
+    if (r.check) text.append(el("p", `check ${r.check.state}`, [icon(r.check.state === "mismatch" ? "alert" : "check"), r.check.text]));
     li.append(bar, text); list.append(li);
   }
   root.append(from, start, svg, list);

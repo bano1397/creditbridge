@@ -2,9 +2,9 @@
 
 Run on 22 December 2026, macOS, Node v24.23.0, Playwright 1.65.2 (Chromium), against the local four-origin setup (`npm run serve`).
 
-**Result: 57 of 57 passed, 0 failed** (45 Node tests, 12 browser tests).
+**Result: 73 of 73 passed, 0 failed** (52 Node tests, 21 browser tests), after the redesign.
 
-After the 22 December deployment, the 12 browser and accessibility tests were also run against the live sites with `CB_ENV=prod`: 12 of 12 passed. The official `check_partner` returned OK for all three live desks.
+Before the redesign, the 12 browser and accessibility tests of that time were also run against the live sites with `CB_ENV=prod`: 12 of 12 passed. The official `check_partner` returned OK for all three live desks.
 
 ## Every test that ran
 
@@ -12,6 +12,7 @@ After the 22 December deployment, the 12 browser and accessibility tests were al
 - no WCAG A/AA violations on http://localhost:8081/
 - no WCAG A/AA violations on http://[::1]:8082/
 - no WCAG A/AA violations on http://localhost:8083/
+- no WCAG A/AA violations on http://127.0.0.1:8080/#recorded
 - planner: sample transcript, desk choice and an identity-free share preview
 - planner: a bad upload shows an error and keeps the page usable
 - planner: mobile layout has no horizontal overflow
@@ -20,6 +21,14 @@ After the 22 December deployment, the 12 browser and accessibility tests were al
 - desk larchfield: renders its policy and runs the course check locally
 - published agent files and policies carry CORS for other origins
 - results: recomputed assessments, ranking, disagreements and the evidence drawer
+- recorded result: labelled, contacts no institution, and clears before a live run
+- without an AI model, Ask explains what to do and contacts nobody
+- a CSV upload replaces the transcript
+- official review: the dialog must be confirmed, and declining runs nothing
+- a clause link opens the university's policy at that clause
+- no sideways scrolling on a laptop, on every site
+- no sideways scrolling on a tablet, on every site
+- no sideways scrolling on a small phone, on every site
 - aldermoor: answer_text is built only from the policy result and starts with the totals line
 - brightwater: answer_text is built only from the policy result and starts with the totals line
 - larchfield: answer_text is built only from the policy result and starts with the totals line
@@ -30,7 +39,7 @@ After the 22 December deployment, the 12 browser and accessibility tests were al
 - a policy for a different institution is refused
 - review request is simulated and needs an assessment first
 - no credits are shown when the desk's own tool failed, even if its agent replied
-- provider errors become plain advice without raw JSON
+- recorded run: labelled for the agent, matches the engine, and never mixes with live answers
 - the request shared with institutions contains no identity fields
 - the share preview and the request use one function
 - the transcript summary given to agents omits the student's identity
@@ -42,6 +51,12 @@ After the 22 December deployment, the 12 browser and accessibility tests were al
 - denied origin: the runtime refuses any origin not in the closed peer list
 - cycle: the runtime refuses a call already in the chain
 - over budget: partner calls, repeat calls, agent calls and the deadline are enforced
+- private data: no agent in creditbridge_planner may pass sly_data on or back
+- private data: no agent in aldermoor_transfer_desk may pass sly_data on or back
+- private data: no agent in brightwater_transfer_desk may pass sly_data on or back
+- private data: no agent in larchfield_transfer_desk may pass sly_data on or back
+- private data: the filter does pass a key when a network allows it, so the checks above can fail
+- private data: traces keep the names of private fields but never the values
 - malformed transcripts are refused without changing state
 - long text fields are truncated and HTML is kept as plain text data
 - CSV parsing: header check, formula-like cells stay inert strings, size limit
@@ -65,6 +80,7 @@ After the 22 December deployment, the 12 browser and accessibility tests were al
 - pathways ranked by credits then uncertainty
 - verifyReported flags mismatches and accepts matches
 - validatePolicy rejects malformed policies
+- provider errors become plain advice without raw JSON
 
 ## Small-model answer fidelity
 
