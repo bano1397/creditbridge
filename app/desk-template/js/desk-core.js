@@ -9,7 +9,9 @@ export class DeskCore {
   /** Load and validate this institution's published policy. */
   static async policy() {
     if (!cached) {
-      const response = await fetch(POLICY_URL, { credentials: "omit" });
+      const load = () => fetch(POLICY_URL, { credentials: "omit" });
+      // One retry on a dropped connection. Safe, because this only reads a public file.
+      const response = await load().catch(async () => { await new Promise((ok) => setTimeout(ok, 700)); return load(); });
       if (!response.ok) throw new Error(`policy.json answered ${response.status}`);
       const policy = await response.json();
       validatePolicy(policy);

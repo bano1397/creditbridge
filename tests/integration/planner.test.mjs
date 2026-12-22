@@ -66,3 +66,27 @@ test("review request is simulated and needs an assessment first", () => {
   const p = loaded();
   assert.equal(p.requestReview({ institution: "Aldermoor University" }).ok, false);
 });
+
+test("no credits are shown when the desk's own tool failed, even if its agent replied", async () => {
+  // Seen live on 22 December 2026: the tool failed to fetch and the agent said it could not assess.
+  const p = loaded();
+  const bwt = DESKS.find((d) => d.slug === "brightwater");
+  const host = new URL(bwt.origin).host;
+  const policy = JSON.parse(readFileSync(new URL("../../data/brightwater-policy.json", import.meta.url)));
+  const realFetch = globalThis.fetch;
+  let fetches = 0;
+  globalThis.fetch = async () => { fetches++; if (fetches === 1) throw new TypeError("Failed to fetch"); return { ok: true, json: async () => policy }; };
+  try {
+    p.recordConsent(host, "allow");
+    p.startDesk(host);
+    p.recordToolResult(host, '{"action":"x","status":"unknown","error":"Failed to fetch"}');
+    assert.equal((await p.finishDesk(host)).ok, false);
+    assert.equal(p.results.has("brightwater"), false);
+    assert.equal(p.status.get("brightwater").state, "error");
+    assert.equal(fetches, 0);
+    p.startDesk(host);
+    p.recordToolResult(host, '{"action":"x","status":"succeeded","result":{"answer_text":"CREDI');
+    assert.equal((await p.finishDesk(host)).ok, true, "one dropped policy fetch is retried");
+    assert.equal(p.results.get("brightwater").totals.credits_granted, 45);
+  } finally { globalThis.fetch = realFetch; }
+});

@@ -10,7 +10,7 @@ const PAGES = process.env.CB_ENV === "prod"
   ? ["https://creditbridge-planner.pages.dev/", "https://aldermoor-transfer-desk.pages.dev/", "https://brightwater-transfer-desk.pages.dev/", "https://larchfield-transfer-desk.pages.dev/"]
   : ["http://127.0.0.1:8080/", "http://localhost:8081/", "http://[::1]:8082/", "http://localhost:8083/"];
 let browser;
-test.before(async () => { browser = await chromium.launch(); });
+test.before(async () => { browser = await chromium.launch().catch(() => chromium.launch({ channel: "chrome" })); });
 test.after(async () => { await browser?.close(); });
 
 for (const url of PAGES) {

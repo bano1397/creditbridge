@@ -7,6 +7,7 @@
 import { App } from "./js/planner.js";
 import { DESKS } from "./js/desks.js";
 import { askDesks } from "./js/direct-link.js";
+import { friendlyError } from "./js/friendly-error.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -82,8 +83,10 @@ export class AssistantMount {
    */
   static noteAnswer(answer) {
     const text = answer.text || "";
-    if (answer.error || /^Error from|^Skipped/.test(text)) App.page.setStatus(answer.slug, "error", answer.error || text.slice(0, 200));
+    if (answer.error || /^Error from|^Skipped/.test(text)) App.page.setStatus(answer.slug, "error", friendlyError(answer.error || text));
     else if (/^The user declined/.test(text)) App.page.setStatus(answer.slug, "declined", "You declined, so this institution was not asked.");
+    // The trace carries only the start of an answer. The full text holds the totals line.
+    else App.page.recordReported(new URL(DESKS.find((d) => d.slug === answer.slug).origin).host, "agent", text);
   }
 
   static watch(trace) {
@@ -93,20 +96,21 @@ export class AssistantMount {
     trace.addEventListener("event", (e) => {
       const ev = e.detail;
       if (ev.kind === "remote_call" && hosts.has(ev.peerOrigin)) {
+        if (ev.phase === "start") App.page.startDesk(ev.peerOrigin);
         if (ev.phase === "start") App.page.recordSent(ev.peerOrigin, ev.requestPayload?.user_message?.text ?? "");
         if (ev.phase === "end") {
           if (ev.status === "error") {
             const d = DESKS.find((x) => new URL(x.origin).host === ev.peerOrigin);
-            App.page.setStatus(d.slug, "error", `The institution could not be reached: ${ev.error}`);
+            App.page.setStatus(d.slug, "error", friendlyError(ev.error));
             return;
           }
           App.page.recordReported(ev.peerOrigin, "agent", ev.responsePreview);
-          const d = DESKS.find((x) => new URL(x.origin).host === ev.peerOrigin);
-          const job = App.page.recompute(d.slug).finally(() => pending.delete(job));
+          const job = App.page.finishDesk(ev.peerOrigin).finally(() => pending.delete(job));
           pending.add(job);
         }
       }
       if (ev.kind === "tool_result" && ev.tool === "website_evaluate_transfer" && hosts.has(ev.origin)) {
+        App.page.recordToolResult(ev.origin, ev.preview);
         App.page.recordReported(ev.origin, "desk-tool", ev.preview);
       }
     });

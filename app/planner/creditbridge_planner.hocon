@@ -11,7 +11,7 @@
             "Can you guarantee these credits will transfer?"
         ]
     },
-    "llm_config": { "model_name": "google/gemma-4-31b-it:free" },
+    "llm_config": { "model_name": "nvidia/nemotron-3.5-lightning:free" },
     "max_steps": 10,
     "link_labels": {
         __DESK_LABELS__

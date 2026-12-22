@@ -13,7 +13,7 @@ const DESKS = LIVE
 const ART = new URL("./.artifacts/", import.meta.url).pathname;
 
 let browser;
-test.before(async () => { browser = await chromium.launch(); });
+test.before(async () => { browser = await chromium.launch().catch(() => chromium.launch({ channel: "chrome" })); });
 test.after(async () => { await browser?.close(); });
 
 async function open(url, viewport = { width: 1280, height: 900 }) {

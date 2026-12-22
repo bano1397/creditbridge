@@ -14,6 +14,7 @@ export class Planner {
     this.consent = new Map();    // host -> "allow" | "always" | "decline"
     this.status = new Map();     // slug -> {state, detail}
     this.results = new Map();    // slug -> engine result (recomputed here)
+    this.toolRan = new Set();    // slugs whose own assessment tool succeeded in this request
     this.reported = new Map();   // slug -> {source: "desk-tool"|"agent", totals}
     this.sentRequests = new Map(); // slug -> request text the runtime actually sent
     this.reviews = [];
@@ -149,6 +150,35 @@ export class Planner {
     this.changed();
   }
 
+  /** A new request to a desk starts: forget what the last one reported. */
+  startDesk(host) {
+    const d = Planner.deskByHost(host);
+    if (!d) return;
+    this.toolRan.delete(d.slug); this.reported.delete(d.slug); this.results.delete(d.slug);
+  }
+
+  /** Did the desk's own assessment tool succeed? The preview starts with the runtime's result envelope. */
+  recordToolResult(host, preview) {
+    const d = Planner.deskByHost(host);
+    if (d && /"status":"succeeded"/.test(preview || "")) this.toolRan.add(d.slug);
+  }
+
+  /**
+   * A desk's agent finished. Only when the desk's own tool ran is there an assessment to
+   * check. Otherwise the page says so and shows no credits, so our own calculation is
+   * never presented as an answer the institution did not give.
+   */
+  async finishDesk(host) {
+    const d = Planner.deskByHost(host);
+    if (!d) return { ok: false };
+    if (!this.toolRan.has(d.slug)) {
+      this.results.delete(d.slug);
+      this.setStatus(d.slug, "error", "This institution's agent replied, but its assessment did not run, so there is no result. Check your connection, then ask again.");
+      return { ok: false, reason: "assessment did not run" };
+    }
+    return this.recompute(d.slug);
+  }
+
   /**
    * Recompute a desk's result from its published policy. Only after the student allowed
    * that institution, so the page contacts no institution the student declined.
@@ -159,7 +189,8 @@ export class Planner {
     const decision = this.consent.get(host);
     if (decision !== "allow" && decision !== "always") return { ok: false, reason: "Not allowed by the student." };
     try {
-      const r = await fetch(`${d.origin}/policy.json`, { credentials: "omit", cache: "no-store" });
+      const load = () => fetch(`${d.origin}/policy.json`, { credentials: "omit", cache: "no-store" });
+      const r = await load().catch(async () => { await new Promise((ok) => setTimeout(ok, 700)); return load(); }); // one retry: a public read
       if (!r.ok) throw new Error(`policy.json answered ${r.status}`);
       const policy = await r.json();
       validatePolicy(policy);

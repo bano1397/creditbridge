@@ -15,15 +15,17 @@ CreditBridge is four static sites on four origins, hosted on **Cloudflare Pages,
 2. Log in with only the permissions Pages needs:
 
    ```bash
-   npx wrangler login --scopes account:read user:read pages:write
+   XDG_CONFIG_HOME=~/.config/creditbridge npx wrangler login --scopes account:read user:read pages:write
    ```
 3. Create the projects. `--force` keeps them as classic Pages projects:
 
    ```bash
-   npx wrangler pages project create creditbridge-planner --production-branch main --force
+   XDG_CONFIG_HOME=~/.config/creditbridge npx wrangler pages project create creditbridge-planner --production-branch main --force
    ```
 
    Repeat for each desk.
+
+The separate `XDG_CONFIG_HOME` keeps this login apart from other Cloudflare logins on the same computer. `scripts/deploy.mjs` uses it, and stops if the login is not the project's account.
 
 ## Every deploy
 
