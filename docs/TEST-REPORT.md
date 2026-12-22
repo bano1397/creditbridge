@@ -6,6 +6,8 @@ Run on 22 December 2026, macOS, Node v24.23.0, Playwright 1.65.2 (Chromium), aga
 
 Before the redesign, the 12 browser and accessibility tests of that time were also run against the live sites with `CB_ENV=prod`: 12 of 12 passed. The official `check_partner` returned OK for all three live desks.
 
+After the redesign was published (22 December), `check_partner` again returned OK for all three live desks. The live browser suite could not be completed: the test computer's connection reset Chrome's requests to `*.pages.dev`, including an address that is not ours. In the first live attempt 5 of 5 accessibility tests and 7 of 16 journey tests passed; all 9 failures were network errors. It must be repeated on a working connection.
+
 ## Every test that ran
 
 - no WCAG A/AA violations on http://127.0.0.1:8080/
