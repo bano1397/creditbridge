@@ -1,11 +1,14 @@
 // Renders the planner page from App.page state. Text only: nothing is ever inserted as HTML.
 import { App, Planner } from "./planner.js";
 import { DESKS } from "./desks.js";
+import { creditBridge } from "./bridge.js";
+import { EXAMPLE } from "./example.js";
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = String(text); return n; };
 const LABEL = { direct: "Direct", elective: "Elective", not_recognised: "Not recognised", uncertain: "Needs review" };
 const page = App.page;
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function renderTranscript() {
   const box = $("#transcript");
@@ -154,6 +157,11 @@ function render() { renderTranscript(); renderDesks(); renderShare(); renderResu
 page.onChange(render);
 render();
 
+$("#hero-bridge").append(creditBridge(EXAMPLE));
+$("#hero-sample").addEventListener("click", async () => {
+  await page.loadSample();
+  document.querySelector("#start").scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" });
+});
 $("#load-sample").addEventListener("click", () => page.loadSample());
 $("#upload").addEventListener("change", async (e) => {
   const err = $("#upload-error"); err.hidden = true;

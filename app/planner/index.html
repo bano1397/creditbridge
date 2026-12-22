@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CreditBridge · Your academic credits shouldn't get lost when you move</title>
+  <title>CreditBridge · See which university keeps your credits</title>
   <meta name="description" content="CreditBridge asks each institution's own transfer desk how your courses would transfer, then compares the answers against their published policies. Open agentic website.">
   <link rel="icon" href="favicon.svg">
+  <link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="assistant.css">
   <script type="module" src="js/ui.js"></script>
@@ -15,15 +16,27 @@
   <div class="demo-banner" role="note">Demonstration: all institutions are fictional and the sample transcript is made up. Results are preliminary, never an official decision.</div>
   <header class="site-header">
     <div class="wrap header-row">
-      <a class="wordmark" href="./"><span class="crest" aria-hidden="true">CB</span>CreditBridge</a>
+      <a class="wordmark" href="./"><svg class="mark" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 19C8 4 24 4 30 19M2 19h28M16 8v11M9.5 11v8M22.5 11v8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>CreditBridge</a>
       <nav aria-label="Main"><a href="#start">Transcript</a><a href="#choose">Institutions</a><a href="#results">Results</a><a href="#assistant">Advisor</a><a href="#how">How it works</a></nav>
     </div>
   </header>
   <main>
-    <section class="hero wrap">
-      <p class="eyebrow">Open agentic website · credit transfer</p>
-      <h1>Your academic credits shouldn't get lost when you move.</h1>
-      <p class="lead">CreditBridge asks each institution's <em>own</em> transfer desk how your courses would count, then checks every answer against that institution's published policy. Your transcript stays in this browser; only course codes and grades are shared, and only after you agree.</p>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1><span>Same courses.</span> <span>Three universities.</span> <span>Three different answers.</span></h1>
+          <p class="lead">CreditBridge asks each university's own agent how your credits would transfer, then checks every answer against the policy that university published.</p>
+          <div class="row">
+            <button class="btn btn-accent" id="hero-sample" type="button">Try the sample transcript</button>
+            <a class="btn btn-quiet" href="#how">See how it works</a>
+          </div>
+          <p class="hero-privacy">Your transcript stays in this browser. Only course codes and grades are shared, and only after you agree.</p>
+        </div>
+        <figure class="hero-bridge">
+          <div id="hero-bridge"></div>
+          <figcaption>Calculated from our sample transcript and each fictional university's published rules.</figcaption>
+        </figure>
+      </div>
     </section>
 
     <section id="start" class="wrap step">
