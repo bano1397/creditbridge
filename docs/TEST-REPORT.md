@@ -1,10 +1,10 @@
 # Test report
 
-Run on 5 December 2026, macOS, Node v24.23.0, Playwright 1.65.2 (Chromium), against the local four-origin setup (`npm run serve`).
+Run on 22 December 2026, macOS, Node v24.23.0, Playwright 1.65.2 (Chromium), against the local four-origin setup (`npm run serve`).
 
-**Result: 55 of 55 passed, 0 failed.**
+**Result: 57 of 57 passed, 0 failed** (45 Node tests, 12 browser tests).
 
-The browser and accessibility tests (12) were also run against the live sites with `CB_ENV=prod`: 12 of 12 passed.
+After the 22 December deployment, the 12 browser and accessibility tests were also run against the live sites with `CB_ENV=prod`: 12 of 12 passed. The official `check_partner` returned OK for all three live desks.
 
 ## Every test that ran
 
@@ -29,6 +29,8 @@ The browser and accessibility tests (12) were also run against the live sites wi
 - no recompute without consent; mismatch detected and request tampering flagged
 - a policy for a different institution is refused
 - review request is simulated and needs an assessment first
+- no credits are shown when the desk's own tool failed, even if its agent replied
+- provider errors become plain advice without raw JSON
 - the request shared with institutions contains no identity fields
 - the share preview and the request use one function
 - the transcript summary given to agents omits the student's identity
@@ -87,6 +89,27 @@ Chrome, local four origins, Ollama `llama3.2:latest`:
 - The run took about 41 seconds including consent clicks.
 - Desk server logs show 0 Authorization headers, 0 cookies and no identity strings.
 
+## Live end-to-end runs (deployed sites, 22 December 2026)
+
+Chrome, the four live sites, OpenRouter free models. Aldermoor and Brightwater allowed, Larchfield declined.
+
+| Run | Model | Outcome |
+|---|---|---|
+| 1 | `google/gemma-4-31b-it:free` | Failed: HTTP 429, the free model was overloaded. The page showed raw JSON (fixed). |
+| 2 | `nvidia/nemotron-3.5-lightning:free` | Failed: the test computer's internet connection was dropping, so the desk frames did not load. |
+| 3 | same | Aldermoor correct. Brightwater's own tool failed on a dropped connection, but the page still showed 45 credits (bug B3, fixed). |
+| 4, after deploying the fixes | same | **Clean run.** Aldermoor 30 credits and Brightwater 45, both matching their published policies. |
+
+In run 4:
+
+- 9 disagreements were shown.
+- The browser made 0 requests to Larchfield's site.
+- The comparison took about 32 seconds, from the first desk request to the last policy check, including the consent clicks.
+- Asked why the institutions disagree about PHYS101, the advisor cited ALD-3.4, ALD-2.1 and BWT-1. All three match the published policies. It also said the result is preliminary.
+
+This is one clean run, not a reliability measurement.
+
 ## Not yet run
 
-- A full live journey on the deployed sites with a hosted free model (needs a free key entered by the user).
+- An automated test of the confirmation dialog for `request_official_review`.
+- A dedicated test that `sly_data` never reaches a desk.

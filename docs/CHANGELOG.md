@@ -1,5 +1,14 @@
 # Changelog
 
+## 22 December 2026
+
+- Fixed: credits are shown only when the institution's own check ran. Before, a failed check could still show a total.
+- Provider errors (rate limit, bad key, no connection) appear as plain advice instead of raw JSON.
+- Policy files are requested a second time if the first request fails.
+- Default free model changed to `nvidia/nemotron-3.5-lightning:free`, because the previous default was overloaded.
+- The deploy script uses its own login and stops if the Cloudflare account is not the project's.
+- First clean live run on the deployed sites with a free hosted model.
+
 ## 5 December 2026
 
 - Deployed all four sites to Cloudflare Pages (free); official partner checks pass over HTTPS; browser and accessibility tests pass live.

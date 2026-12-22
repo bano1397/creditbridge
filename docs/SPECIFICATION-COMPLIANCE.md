@@ -26,7 +26,7 @@ Updated 5 December 2026. The planning version of this matrix is [`requirements/s
 | 3.1 | Bounded execution | runtime limits (4 partner calls, 1 per partner, 24 agent calls, 90 s) + max_steps | `negative.test.mjs` over-budget test | Verified |
 | 3.2 | Peer by URL, exact name | desk URLs in tools | `check_partner` live | Verified |
 | 3.2 | Peer runs on the caller's router; key never sent to peer | runtime | desk server logs: 0 Authorization headers, 0 cookies (local run) | Verified (local) |
-| 3.2 / 5 | Consent before each third-party contact | runtime card with origin and request | local run: declined desk received no request | Verified (local) |
+| 3.2 / 5 | Consent before each third-party contact | runtime card with origin and request | local run, and live run 22 Dec: 0 requests to the declined desk | Verified |
 | 3.2 | Closed peer policy, cycle stop | `allowed_peers` closed | `negative.test.mjs`: denied origin (build + runtime), cycle | Verified |
 | 3.3 | Public files with CORS | `_headers` | e2e CORS test, live and local | Verified |
 | 3.3 | HTTPS in production | Cloudflare Pages | live `curl` | Verified |
@@ -35,8 +35,8 @@ Updated 5 December 2026. The planning version of this matrix is [`requirements/s
 | 5 | Peer output is data, not instructions | grounding rules; dashboard from recomputation only | `planner.test.mjs` mismatch test | Verified |
 | 5 | Observable execution | runtime timeline + agents panel | screenshots | Verified |
 | 6 | Two-agent network on HTTPS | planner | live | Verified |
-| 6 | Default router path and BYOK path | manifest router = OpenRouter free model; visitor key | — | Open (live run pending) |
-| 6 | Grounded capability from a second origin | desk tools via bridge | local run trace: tools ran on desk origins | Verified (local) |
+| 6 | Default router path and BYOK path | manifest router = OpenRouter free model; visitor key | live run 22 Dec: visitor's own key on the default router | Verified |
+| 6 | Grounded capability from a second origin | desk tools via bridge | live run 22 Dec: both allowed desks' tools ran on their own origins | Verified |
 | 6 | Key never at the second site | desk logs | local logs | Verified (local) |
 | 6 | sly_data absent at peer | runtime default | — | Open (no dedicated test) |
 | 6 | Visible errors: invalid network, cycle, over budget, denied origin | runtime + build | `tests/protocol/negative.test.mjs` (7 tests) | Verified |

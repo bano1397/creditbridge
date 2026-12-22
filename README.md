@@ -17,6 +17,13 @@ Each site is a conforming **open agentic website** (MVP spec Profile 0.3) runnin
 
 Students who move between institutions lose credit they already earned. Each institution publishes its own transfer rules in its own format, and the answer for the same transcript differs from one institution to the next. Comparing three options means reading three policies course by course.
 
+This is a documented problem:
+
+- The US Government Accountability Office estimated that students who transferred between 2004 and 2009 lost about 43% of their credits, roughly 13 credits each ([GAO-17-574](https://www.gao.gov/products/gao-17-574), 2017). The data is old, and [a 2019 review](https://eric.ed.gov/?id=EJ1494521) argued the estimate is too high.
+- In a Public Agenda survey of about 3,000 US adults (May 2024), 58% of those who had tried to transfer credit said they lost some ([Inside Higher Ed](https://www.insidehighered.com/news/quick-takes/2025/02/24/survey-finds-widespread-challenges-credit-transfer), 2025).
+
+CreditBridge is a demonstration. It has not been used by real institutions or students.
+
 ## What CreditBridge does
 
 1. The student loads a transcript (a sample is provided). It stays in the browser tab.

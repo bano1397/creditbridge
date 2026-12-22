@@ -24,9 +24,9 @@ A student's own site asks several universities' own agents, each on its own webs
 | Safe writes | "Request official review" is marked irreversible, needs explicit confirmation, and is simulated. |
 | Works on small free models | Numbers come from code; the agent relays a pre-written answer. Tested on a 3B local model. |
 
-## Status (5 December 2026)
+## Status (22 December 2026)
 
 - All four sites are deployed on Cloudflare Pages (free plan) and pass the official build and partner checks.
-- 55 automated tests pass (43 Node tests, 12 browser tests including accessibility). See [TEST-REPORT.md](TEST-REPORT.md).
+- 57 automated tests pass (45 Node tests, 12 browser tests including accessibility). See [TEST-REPORT.md](TEST-REPORT.md).
 - A full journey with consent, two allowed institutions, one declined, verification and disagreements was run by hand on a local 3B model.
-- Not yet done: a full live run on the deployed sites with a hosted free model. See [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md).
+- The same journey was completed on the live sites with a free hosted model (NVIDIA Nemotron through OpenRouter). Limits are listed in [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md).
