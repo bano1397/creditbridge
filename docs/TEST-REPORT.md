@@ -149,5 +149,5 @@ These are single runs, not a reliability measurement.
 
 ## Not yet run
 
-- An automated test of the confirmation dialog for `request_official_review`.
-- A dedicated test that `sly_data` never reaches a desk.
+- The full "Connect with OpenRouter" sign-in on the live site. The live runs used a pasted key.
+- Repeated live runs to measure reliability.
