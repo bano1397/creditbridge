@@ -4,7 +4,7 @@ Run on 26 December 2026, macOS, Node v24.23.0, Playwright 1.65.2 (Chromium), aga
 
 **Result: 76 of 76 passed, 0 failed** (52 Node tests, 24 browser tests).
 
-**Live sites, 26 December: 21 of 21 browser tests passed** with `CB_ENV=prod` (16 journeys, 5 accessibility), on a phone hotspot. This tested the redesign as published on 22 December. Three tests were added afterwards (two for a slow connection, one for the connect model) with fixes that are not published yet, so they have only run locally. The full AI run on the redesigned live sites also passed: see below.
+**Live sites, 26 December: 24 of 24 browser tests passed** with `CB_ENV=prod` (19 journeys, 5 accessibility) after two fixes were published that day: early clicks are kept, and Connect with OpenRouter uses the tested free model. The full AI run below was done just before that deployment.
 
 Before the redesign, the 12 browser and accessibility tests of that time were also run against the live sites with `CB_ENV=prod`: 12 of 12 passed. The official `check_partner` returned OK for all three live desks.
 
