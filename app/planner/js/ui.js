@@ -229,9 +229,14 @@ $("#hero-bridge").append(creditBridge(EXAMPLE));
 const say = (text) => $("#compare-hint").replaceChildren(text);
 const sample = async () => { await page.loadSample(); say(""); };
 const recorded = async () => { view.focus = null; await page.loadRecorded(RECORDED); go("#results"); };
-$("#load-sample").addEventListener("click", sample);
-$("#hero-sample").addEventListener("click", async () => { await sample(); go("#start"); });
-$("#hero-recorded").addEventListener("click", recorded);
+const startSample = async () => { await sample(); go("#start"); };
+const onClick = (id, run) => $(id).addEventListener("click", (e) => { e.preventDefault(); run(); });
+onClick("#load-sample", sample);
+onClick("#hero-sample", startSample);
+onClick("#hero-recorded", recorded);
+// These are links, so a click made before this script loaded is kept in the address. Run it now.
+const early = { "#sample": startSample, "#recorded": recorded }[location.hash];
+if (early) { history.replaceState(null, "", location.pathname + location.search); early(); }
 $("#empty-recorded").addEventListener("click", recorded);
 
 async function readFile(file) {

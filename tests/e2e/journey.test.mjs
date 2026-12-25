@@ -39,6 +39,21 @@ test("planner: sample transcript, desk choice and an identity-free share preview
   await page.close();
 });
 
+for (const [id, target, text] of [["#hero-sample", "#transcript", "CS110"], ["#hero-recorded", "#results-body", "Brightwater"]]) {
+  test(`slow connection: a click on ${id} before the code loads still works`, async () => {
+    const page = await browser.newPage();
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    await page.route("**/js/*.js", async (route) => { await held; await route.continue(); });
+    await page.goto(PLANNER, { waitUntil: "commit" });
+    await page.click(id);
+    assert.equal(await page.locator(target).filter({ hasText: text }).count(), 0, "the code must not have run yet");
+    release();
+    await page.locator(target).filter({ hasText: text }).waitFor({ timeout: 15000 });
+    await page.close();
+  });
+}
+
 test("planner: a bad upload shows an error and keeps the page usable", async () => {
   const { page, errors } = await open(PLANNER);
   await page.setInputFiles("#upload", { name: "bad.json", mimeType: "application/json", buffer: Buffer.from('{"courses":[{"code":"<b>x</b>","grade":"Z","credits":3}]}') });

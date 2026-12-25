@@ -1,5 +1,9 @@
 # Changelog
 
+## 26 December 2026
+
+- Fixed: on a slow connection, a click on "Try the sample transcript" or "See a recorded result" before the page's code had loaded was lost. The click is now kept and runs when the page is ready. Page modules are also preloaded. Two new tests cover this.
+
 ## 22 December 2026, redesign
 
 - New design system for all four sites: navy, yellow and white tokens, Newsreader and Public Sans (both SIL OFL, self-hosted), one set of buttons, forms, tables and states.

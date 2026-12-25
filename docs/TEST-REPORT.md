@@ -1,12 +1,14 @@
 # Test report
 
-Run on 22 December 2026, macOS, Node v24.23.0, Playwright 1.65.2 (Chromium), against the local four-origin setup (`npm run serve`).
+Run on 26 December 2026, macOS, Node v24.23.0, Playwright 1.65.2 (Chromium), against the local four-origin setup (`npm run serve`).
 
-**Result: 73 of 73 passed, 0 failed** (52 Node tests, 21 browser tests), after the redesign.
+**Result: 75 of 75 passed, 0 failed** (52 Node tests, 23 browser tests).
+
+**Live sites, 26 December: 21 of 21 browser tests passed** with `CB_ENV=prod` (16 journeys, 5 accessibility), on a phone hotspot. This tested the redesign as published on 22 December. The two slow-connection tests were added afterwards for a fix that is not published yet, so they have only run locally. The full AI run on the redesigned live sites has not been repeated yet.
 
 Before the redesign, the 12 browser and accessibility tests of that time were also run against the live sites with `CB_ENV=prod`: 12 of 12 passed. The official `check_partner` returned OK for all three live desks.
 
-After the redesign was published (22 December), `check_partner` again returned OK for all three live desks. The live browser suite could not be completed: the test computer's connection reset Chrome's requests to `*.pages.dev`, including an address that is not ours. In the first live attempt 5 of 5 accessibility tests and 7 of 16 journey tests passed; all 9 failures were network errors. It must be repeated on a working connection.
+After the redesign was published (22 December), `check_partner` again returned OK for all three live desks. On that day the live browser suite could not be completed, because the network reset Chrome's connections to `*.pages.dev`, including an address that is not ours. It passed in full on another network on 26 December (above).
 
 ## Every test that ran
 
@@ -26,6 +28,8 @@ After the redesign was published (22 December), `check_partner` again returned O
 - recorded result: labelled, contacts no institution, and clears before a live run
 - without an AI model, Ask explains what to do and contacts nobody
 - a CSV upload replaces the transcript
+- slow connection: a click on #hero-sample before the code loads still works
+- slow connection: a click on #hero-recorded before the code loads still works
 - official review: the dialog must be confirmed, and declining runs nothing
 - a clause link opens the university's policy at that clause
 - no sideways scrolling on a laptop, on every site

@@ -10,6 +10,13 @@
   <link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="assistant.css">
+  <link rel="modulepreload" href="js/planner.js">
+  <link rel="modulepreload" href="js/engine.js">
+  <link rel="modulepreload" href="js/desks.js">
+  <link rel="modulepreload" href="js/dom.js">
+  <link rel="modulepreload" href="js/bridge.js">
+  <link rel="modulepreload" href="js/example.js">
+  <link rel="modulepreload" href="js/recorded.js">
   <script type="module" src="js/ui.js"></script>
   <script type="module" src="site.js"></script>
 </head>
@@ -28,8 +35,8 @@
           <h1><span>Same courses.</span> <span>Three universities.</span> <span>Three different answers.</span></h1>
           <p class="lead">CreditBridge asks each university's own agent how your credits would transfer, then checks every answer against the policy that university published.</p>
           <div class="row">
-            <button class="btn btn-accent" id="hero-sample" type="button">Try the sample transcript</button>
-            <button class="btn btn-quiet" id="hero-recorded" type="button">See a recorded result</button>
+            <a class="btn btn-accent" id="hero-sample" href="#sample">Try the sample transcript</a>
+            <a class="btn btn-quiet" id="hero-recorded" href="#recorded">See a recorded result</a>
           </div>
           <p class="hero-privacy">Your transcript stays in this browser. Only course codes and grades are shared, and only after you agree.</p>
         </div>
@@ -46,7 +53,7 @@
           <div class="work-head">
             <h2>Your transcript</h2>
             <div class="row">
-              <button class="btn btn-small" id="load-sample" type="button">Use the sample transcript</button>
+              <a class="btn btn-small" id="load-sample" href="#sample">Use the sample transcript</a>
               <label class="btn btn-ghost btn-small file-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Upload JSON or CSV<input id="upload" type="file" accept=".json,.csv,application/json,text/csv" class="sr-only"></label>
             </div>
           </div>
