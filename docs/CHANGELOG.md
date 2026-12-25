@@ -3,6 +3,7 @@
 ## 26 December 2026
 
 - Fixed: on a slow connection, a click on "Try the sample transcript" or "See a recorded result" before the page's code had loaded was lost. The click is now kept and runs when the page is ready. Page modules are also preloaded. Two new tests cover this.
+- Fixed: "Connect with OpenRouter" now uses the network's own free model. The runtime's built-in choice was overloaded in every live check. The official runtime files are unchanged; the page sets the model before loading them.
 
 ## 22 December 2026, redesign
 

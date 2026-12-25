@@ -23,6 +23,12 @@ export class AssistantMount {
   static GREETING = "I can ask each institution's own transfer desk how your courses would transfer, and compare the answers. Load your transcript above, choose institutions, then press Ask. Results are preliminary.";
 
   /**
+   * The free model that "Connect with OpenRouter" uses. It is the network's own default:
+   * the runtime's built-in choice was rate-limited in every live check.
+   */
+  static MODEL = "nvidia/nemotron-3.5-lightning:free";
+
+  /**
    * The confirmation dialog's words for each irreversible action. Name each button after
    * what it does, so that "Cancel" never has two meanings. With no irreversible action,
    * leave this empty.
@@ -46,6 +52,9 @@ export class AssistantMount {
     const siteBase = new URL("./", import.meta.url).href;
     try {
       // Load the runtime here, so a missing or broken runtime is reported too.
+      // The connect model must be set before index.js reads it.
+      const { OpenRouterConnect } = await import("./runtime/openrouter-connect.js");
+      OpenRouterConnect.MODEL = AssistantMount.MODEL;
       const { boot } = await import("./runtime/index.js");
       const booted = await boot("#agent-app", {
         originUrl: siteBase,

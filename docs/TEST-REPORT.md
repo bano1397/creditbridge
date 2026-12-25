@@ -2,9 +2,9 @@
 
 Run on 26 December 2026, macOS, Node v24.23.0, Playwright 1.65.2 (Chromium), against the local four-origin setup (`npm run serve`).
 
-**Result: 75 of 75 passed, 0 failed** (52 Node tests, 23 browser tests).
+**Result: 76 of 76 passed, 0 failed** (52 Node tests, 24 browser tests).
 
-**Live sites, 26 December: 21 of 21 browser tests passed** with `CB_ENV=prod` (16 journeys, 5 accessibility), on a phone hotspot. This tested the redesign as published on 22 December. The two slow-connection tests were added afterwards for a fix that is not published yet, so they have only run locally. The full AI run on the redesigned live sites has not been repeated yet.
+**Live sites, 26 December: 21 of 21 browser tests passed** with `CB_ENV=prod` (16 journeys, 5 accessibility), on a phone hotspot. This tested the redesign as published on 22 December. Three tests were added afterwards (two for a slow connection, one for the connect model) with fixes that are not published yet, so they have only run locally. The full AI run on the redesigned live sites also passed: see below.
 
 Before the redesign, the 12 browser and accessibility tests of that time were also run against the live sites with `CB_ENV=prod`: 12 of 12 passed. The official `check_partner` returned OK for all three live desks.
 
@@ -28,6 +28,7 @@ After the redesign was published (22 December), `check_partner` again returned O
 - recorded result: labelled, contacts no institution, and clears before a live run
 - without an AI model, Ask explains what to do and contacts nobody
 - a CSV upload replaces the transcript
+- Connect with OpenRouter uses the same free model as the network
 - slow connection: a click on #hero-sample before the code loads still works
 - slow connection: a click on #hero-recorded before the code loads still works
 - official review: the dialog must be confirmed, and declining runs nothing
@@ -130,6 +131,21 @@ In run 4:
 - Asked why the institutions disagree about PHYS101, the advisor cited ALD-3.4, ALD-2.1 and BWT-1. All three match the published policies. It also said the result is preliminary.
 
 This is one clean run, not a reliability measurement.
+
+## Live end-to-end runs on the redesign (deployed sites, 26 December 2026)
+
+Chrome, the four live sites, an OpenRouter key, all three institutions allowed.
+
+| Run | Model | Outcome |
+|---|---|---|
+| 1 | `google/gemma-4-31b-it:free` (the runtime's own choice for Connect with OpenRouter) | Failed: HTTP 429, overloaded. The page showed plain advice and no credits. |
+| 2 | `nvidia/nemotron-3.5-lightning:free` | **Clean run.** Larchfield 57, Brightwater 45, Aldermoor 30, all matching their published policies; 14 disagreements. About 51 seconds, including the consent clicks. |
+
+Sent directly to OpenRouter, a short request to the first model was refused 3 of 3 times, and one to the second was answered 3 of 3 times at a reported cost of 0.
+
+Asked why the three disagree about PHYS101, the advisor cited ALD-3.4, ALD-2.1, BWT-1 and LAR-A1. All four match the published policies. It also said the result is preliminary.
+
+These are single runs, not a reliability measurement.
 
 ## Not yet run
 

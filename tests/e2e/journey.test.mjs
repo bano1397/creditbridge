@@ -219,3 +219,17 @@ for (const [name, width, height] of [["laptop", 1280, 720], ["tablet", 820, 1180
     }
   });
 }
+
+test("Connect with OpenRouter uses the same free model as the network", async () => {
+  const { page } = await open(PLANNER);
+  await page.locator("#agent-app .ns-settings").waitFor({ state: "attached" });
+  const { connect, site, network } = await page.evaluate(async () => ({
+    connect: (await import("/runtime/openrouter-connect.js")).OpenRouterConnect.MODEL,
+    site: (await import("/site.js")).AssistantMount.MODEL,
+    network: JSON.stringify(await (await fetch("/creditbridge_planner.network.json")).json()),
+  }));
+  assert.equal(connect, site);
+  assert.ok(network.includes(`"model_name":"${connect}"`), "the network default differs");
+  assert.match(connect, /:free$/);
+  await page.close();
+});
