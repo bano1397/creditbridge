@@ -2,6 +2,8 @@
 
 **Will my course credits transfer?** CreditBridge asks each university's own agent, on that university's own website, and then checks every answer against the university's published policy.
 
+![The CreditBridge planner: 60 credits earned, and how many each of three universities keeps](docs/screenshots/01-planner.png)
+
 Live demo (all institutions are fictional):
 
 | Site | Role | URL |
@@ -55,8 +57,8 @@ Then open http://127.0.0.1:8080. For a free local model, run [Ollama](https://ol
 ## Tests
 
 ```bash
-npm test           # 43 unit, integration, privacy, security and protocol tests
-npm run test:e2e   # 12 browser and accessibility tests (needs `npm run serve`)
+npm test           # 52 unit, integration, privacy, security and protocol tests
+npm run test:e2e   # 24 browser and accessibility tests (needs `npm run serve`)
 ```
 
 See [docs/TESTING.md](docs/TESTING.md) and [docs/TEST-REPORT.md](docs/TEST-REPORT.md).

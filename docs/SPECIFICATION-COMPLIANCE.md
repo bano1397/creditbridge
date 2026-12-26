@@ -7,7 +7,7 @@ Status key:
 - **Implemented**: built but not yet independently verified.
 - **Open**: not done.
 
-Updated 5 December 2026. The planning version of this matrix is [`requirements/specification-compliance-matrix.md`](../requirements/specification-compliance-matrix.md).
+Updated 26 December 2026. The planning version of this matrix is [`requirements/specification-compliance-matrix.md`](../requirements/specification-compliance-matrix.md).
 
 | Spec ref | Requirement | CreditBridge | Evidence | Status |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@ Updated 5 December 2026. The planning version of this matrix is [`requirements/s
 | 2.2 | Data only, no includes | resolved by the official build | `npm run check` | Verified |
 | 3.1 | Validate before calling a model | runtime + build | `negative.test.mjs`: unparseable HOCON, missing tool | Verified |
 | 3.1 | Agent loop and delegation, 2+ agents | advisor + transcript analyst | build check (analyst reachable) | Verified |
-| 3.1 | Write/irreversible actions need confirmation | `request_official_review` irreversible, dialog | — | Implemented |
+| 3.1 | Write/irreversible actions need confirmation | `request_official_review` irreversible, dialog | e2e: official review dialog test | Verified |
 | 3.1 | Report outcomes accurately | actions return ok or a reason | `planner.test.mjs`, `desk-answer.test.mjs` | Verified |
 | 3.1 | Bounded execution | runtime limits (4 partner calls, 1 per partner, 24 agent calls, 90 s) + max_steps | `negative.test.mjs` over-budget test | Verified |
 | 3.2 | Peer by URL, exact name | desk URLs in tools | `check_partner` live | Verified |
@@ -38,7 +38,7 @@ Updated 5 December 2026. The planning version of this matrix is [`requirements/s
 | 6 | Default router path and BYOK path | manifest router = OpenRouter free model; visitor key | live run 22 Dec: visitor's own key on the default router | Verified |
 | 6 | Grounded capability from a second origin | desk tools via bridge | live run 22 Dec: both allowed desks' tools ran on their own origins | Verified |
 | 6 | Key never at the second site | desk logs | local logs | Verified (local) |
-| 6 | sly_data absent at peer | runtime default | — | Open (no dedicated test) |
+| 6 | sly_data absent at peer | runtime default | `tests/protocol/private-data.test.mjs` | Verified |
 | 6 | Visible errors: invalid network, cycle, over budget, denied origin | runtime + build | `tests/protocol/negative.test.mjs` (7 tests) | Verified |
 
 "Verified (local)" means it was observed on the local four-origin setup, which uses the same `_headers` as production, but not yet on the live sites with a hosted model.
