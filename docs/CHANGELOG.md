@@ -2,6 +2,7 @@
 
 ## 26 December 2026
 
+- New: when a university fails, the page says so at once and offers "Try again" for that university only. The other answers stay, and a new permission card is shown. Before, the failure appeared only when every university had finished. One new test covers this.
 - Fixed: on a slow connection a university's check could miss the runtime's 10-second limit, because its scripts loaded one after another. They are now preloaded together and kept for 10 minutes. Policies are still always fetched fresh. The official runtime files are unchanged.
 - Fixed: on a slow connection, a click on "Try the sample transcript" or "See a recorded result" before the page's code had loaded was lost. The click is now kept and runs when the page is ready. Page modules are also preloaded. Two new tests cover this.
 - Fixed: "Connect with OpenRouter" now uses the network's own free model. The runtime's built-in choice was overloaded in every live check. The official runtime files are unchanged; the page sets the model before loading them.

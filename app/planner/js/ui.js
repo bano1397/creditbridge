@@ -9,7 +9,7 @@ import { RECORDED } from "./recorded.js";
 const LABEL = { direct: "Direct match", elective: "Elective credit", not_recognised: "Not recognised", uncertain: "Needs review" };
 const MARK = { direct: "check", elective: "plus", not_recognised: "cross", uncertain: "help" };
 const page = App.page;
-const view = { focus: null, onlyDisagreements: true, bridgeKey: "" };
+const view = { focus: null, onlyDisagreements: true, bridgeKey: "", running: 0 };
 const go = (id) => $(id).scrollIntoView({ block: "start" });
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const deskFor = (institution) => DESKS.find((d) => d.name === institution);
@@ -54,9 +54,12 @@ function renderShare() {
   const req = page.requestText();
   $("#share-preview").textContent = req ?? "Load a transcript first.";
   const n = page.selected.size;
-  $("#compare").disabled = !req || n === 0;
+  $("#compare").disabled = !req || n === 0 || view.running > 0;
   $("#compare").textContent = n ? `Ask ${n === 1 ? "1 university" : `${n} universities`}` : "Choose a university";
 }
+
+/** For a university that failed: ask only that one again. The other answers stay. */
+const retryButton = (d, cls) => { const b = button(`btn ${cls} btn-small`, `Try ${d.short} again`, () => ask([d])); b.dataset.retry = d.slug; return b; };
 
 /* ---------- Live progress: permission, answer, check ---------- */
 const STAGES = ["You allow it", "Its agent answers", "We check the policy"];
@@ -72,7 +75,7 @@ function renderProgress() {
       const cls = i < reached ? "past" : i === reached && (state === "waiting" || state === "asking") ? "now" : i === reached && (state === "declined" || state === "error") ? "stopped" : "";
       steps.append(el("li", cls, [el("span", "stage-dot", cls === "past" ? [icon("check")] : cls === "stopped" ? [icon("cross")] : null), name, el("span", "sr-only", cls === "past" ? ", done" : cls === "now" ? ", in progress" : cls === "stopped" ? ", stopped" : "")]));
     });
-    return el("li", `track ${state} desk-${d.slug}`, [el("h3", null, d.short), steps, el("p", "track-detail", s?.detail || (state === "waiting" ? "Waiting for your answer on the consent card." : "Not asked yet."))]);
+    return el("li", `track ${state} desk-${d.slug}`, [el("h3", null, d.short), steps, el("p", "track-detail", s?.detail || (state === "waiting" ? "Waiting for your answer on the consent card." : "Not asked yet.")), state === "error" ? retryButton(d, "btn-ghost") : null]);
   });
   $("#progress").replaceChildren(...items);
 }
@@ -108,7 +111,7 @@ function renderResults() {
   if (page.recorded) parts.push(el("p", "recorded", [el("strong", null, `Recorded on ${page.recorded.date}.`), ` A real run on the live sites with a free AI model (${page.recorded.model}). It took about ${page.recorded.seconds} seconds. Nothing is being contacted now.`]));
   parts.push(el("h2", null, headline(comp.pathways, earned)), creditBridge({ earned, courses: page.transcript.courses.length, rows }));
   const not = page.selectedDesks().filter((d) => !page.results.has(d.slug) && page.status.get(d.slug));
-  if (not.length) parts.push(el("ul", "not-asked", not.map((d) => el("li", null, [el("strong", null, d.name), ` ${page.status.get(d.slug).detail || "Waiting for your answer on the consent card."}`]))));
+  if (not.length) parts.push(el("ul", "not-asked", not.map((d) => el("li", null, [el("strong", null, d.name), ` ${page.status.get(d.slug).detail || "Waiting for your answer on the consent card."}`, page.status.get(d.slug).state === "error" ? retryButton(d, "btn-quiet") : null]))));
   parts.push(el("p", "preliminary", "Preliminary assessments under each university's published policy. Only the registrar makes the official decision."));
   if (page.recorded) parts.push(button("btn btn-accent", "Run it live with the sample", () => { page.clearRun(); page.changed(); go("#start"); }));
   box.replaceChildren(...parts);
@@ -256,29 +259,34 @@ for (const t of ["dragenter", "dragover"]) drop.addEventListener(t, (e) => { e.p
 for (const t of ["dragleave", "drop"]) drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); });
 drop.addEventListener("drop", (e) => readFile(e.dataTransfer.files[0]));
 
-$("#compare").addEventListener("click", async () => {
+/** Ask these universities through the runtime, each with its own permission card. */
+async function ask(desks) {
   if (!App.ask) return say("The assistant is still loading, or could not load. Reload the page and try again.");
   if (App.needsKey?.()) {
     say("First connect an AI model: a free one works. ");
     $("#compare-hint").append(button("link-btn", "Open AI model settings", openSettings));
     return;
   }
-  const desks = page.selectedDesks();
-  page.clearRun();
+  view.running += 1;
   for (const d of desks) page.status.set(d.slug, { state: "waiting", detail: "" });
   page.changed();
-  $("#compare").disabled = true;
   say("Answer the permission cards below. Each university's own agent then runs in this browser.");
   go("#assistant");
   try {
     await App.ask(desks, page.requestText());
     say("Done. Ask the advisor to explain any result.");
-    if (page.results.size) go("#results");
   } catch (e) {
     say(`Something went wrong: ${e.message}`);
   } finally {
+    view.running -= 1;
     renderShare();
+    // While another university is still being asked, stay with its card.
+    if (!view.running && page.results.size) go("#results");
   }
+}
+$("#compare").addEventListener("click", () => {
+  if (App.ask && !App.needsKey?.()) page.clearRun();
+  ask(page.selectedDesks());
 });
 
 // Mark the section being read in the navigation.

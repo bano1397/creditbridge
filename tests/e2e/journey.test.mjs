@@ -170,6 +170,42 @@ test("without an AI model, Ask explains what to do and contacts nobody", async (
   await page.close();
 });
 
+test("a failed university shows at once and can be asked again alone", async () => {
+  const { page, errors } = await open(PLANNER);
+  await page.click("#hero-sample");
+  await page.locator("#compare:enabled").waitFor();
+  // Stand in for the runtime: Larchfield fails first, the others answer only when released.
+  await page.evaluate(async () => {
+    const { App } = await import("/js/planner.js");
+    window.calls = [];
+    const held = new Promise((r) => { window.release = r; });
+    App.needsKey = () => false;
+    App.ask = async (desks) => {
+      const first = window.calls.push(desks.map((d) => d.slug)) === 1;
+      await Promise.all(desks.map(async (d) => {
+        App.page.recordConsent(new URL(d.origin).host, "allow");
+        if (first && d.slug === "larchfield") return App.page.setStatus(d.slug, "error", "The connection to this institution's site failed.");
+        if (first) await held;
+        await App.page.recompute(d.slug);
+      }));
+    };
+  });
+  await page.click("#compare");
+  await page.locator('#progress [data-retry="larchfield"]').waitFor();
+  assert.equal(await page.locator("#progress .track.asking").count(), 2, "the failure shows while the others are still working");
+  assert.equal(await page.locator("#compare").isDisabled(), true);
+  await page.evaluate(() => window.release());
+  await page.locator("#results .bridge-row").nth(1).waitFor();
+  await page.locator('#results [data-retry="larchfield"]').click();
+  await page.locator("#results .bridge-row").nth(2).waitFor();
+  assert.deepEqual(await page.evaluate(() => window.calls), [["aldermoor", "brightwater", "larchfield"], ["larchfield"]]);
+  assert.match(await page.locator("#results h2").innerText(), /57 of your 60/);
+  assert.equal(await page.locator("[data-retry]").count(), 0);
+  assert.equal(await page.locator("#compare").isEnabled(), true);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test("a CSV upload replaces the transcript", async () => {
   const { page } = await open(PLANNER);
   await page.setInputFiles("#upload", { name: "t.csv", mimeType: "text/csv", buffer: Buffer.from("code,title,credits,grade,term\nCS110,Intro,3,A,Fall 2025\nMATH151,Calculus,4,B,Fall 2025") });

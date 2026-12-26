@@ -2,11 +2,13 @@
 
 Run on 26 December 2026, macOS, Node v24.23.0, Playwright 1.65.2 (Chromium), against the local four-origin setup (`npm run serve`).
 
-**Result: 79 of 79 passed, 0 failed** (55 Node tests, 24 browser tests).
+**Result: 80 of 80 passed, 0 failed** (55 Node tests, 25 browser tests).
 
 **Live sites, 26 December: 24 of 24 browser tests passed** with `CB_ENV=prod` (19 journeys, 5 accessibility) after two fixes were published that day: early clicks are kept, and Connect with OpenRouter uses the tested free model. The full AI run below was done just before that deployment.
 
 **After the bridge speed fix was published later on 26 December**, the live suite ran on an unstable connection: 17 of 24 passed and the 7 failures were all dropped connections (`ERR_QUIC_PROTOCOL_ERROR`) while opening a page. Repeated on a phone hotspot the same evening: 23 of 24 passed, and the one failure, again a dropped connection, passed when rerun. A desk's bridge became ready in 0.2 s (median of 16 live openings that connected), against 3.5 to 6.8 s before.
+
+**After the "Try again" button was published the same evening**, on the hotspot: 22 of 25 live browser tests passed at first. The 3 failures were dropped connections while opening a page, and each passed when rerun (one needed two reruns). A full AI run then gave 57, 45 and 30, all matching, with 14 disagreements, in 35 seconds. The button was also used live with the real model after a simulated failure: only Larchfield was asked, and the other two answers stayed.
 
 Before the redesign, the 12 browser and accessibility tests of that time were also run against the live sites with `CB_ENV=prod`: 12 of 12 passed. The official `check_partner` returned OK for all three live desks.
 

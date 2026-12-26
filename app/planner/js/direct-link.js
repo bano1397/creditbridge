@@ -7,7 +7,8 @@
 // so no model can alter it on the way out.
 import { dispatchToolCall } from "../runtime/runner.js";
 
-export async function askDesks(engine, desks, requestText) {
+// onAnswer hears about each desk as soon as it finishes, so one slow desk does not hide another's failure.
+export async function askDesks(engine, desks, requestText, onAnswer = () => {}) {
   if (!engine.top) await engine.loadTop();
   const top = engine.top;
   const span = engine.trace.start("run", { origin: new URL(top.base).host, input: `CreditBridge: ask ${desks.length} institution desks` });
@@ -18,14 +19,15 @@ export async function askDesks(engine, desks, requestText) {
     composition: { remoteCalls: 0, peerCalls: new Map(), maxRemoteCalls: 4, maxCallsPerPeer: 1, agentCalls: 0, maxAgentCalls: 24, deadline: Date.now() + 90_000 },
   });
   try {
-    const answers = await Promise.all(desks.map(async (d) => {
+    const ask = async (d) => {
       try {
         const text = await dispatchToolCall(ctx, { kind: "remote", url: d.url, label: `${d.name} (fictional)` }, { request: requestText }, span, chain);
         return { slug: d.slug, text: typeof text === "string" ? text : JSON.stringify(text) };
       } catch (e) {
         return { slug: d.slug, error: e.message };
       }
-    }));
+    };
+    const answers = await Promise.all(desks.map(async (d) => { const answer = await ask(d); onAnswer(answer); return answer; }));
     engine.trace.end(span, {});
     return answers;
   } catch (e) {

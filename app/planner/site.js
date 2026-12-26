@@ -62,7 +62,7 @@ export class AssistantMount {
       });
       AssistantMount.engine = booted.engine;
       AssistantMount.watch(booted.trace);
-      App.ask = async (desks, text) => { const answers = await askDesks(booted.engine, desks, text); answers.forEach(AssistantMount.noteAnswer); await App.ready(); return answers; };
+      App.ask = async (desks, text) => { const answers = await askDesks(booted.engine, desks, text, AssistantMount.noteAnswer); await App.ready(); return answers; };
       // The same test as the runtime's own "API key required" badge.
       App.needsKey = () => !booted.engine.mockLLM && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
