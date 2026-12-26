@@ -57,7 +57,7 @@ Then open http://127.0.0.1:8080. For a free local model, run [Ollama](https://ol
 ## Tests
 
 ```bash
-npm test           # 52 unit, integration, privacy, security and protocol tests
+npm test           # 55 unit, integration, privacy, security and protocol tests
 npm run test:e2e   # 24 browser and accessibility tests (needs `npm run serve`)
 ```
 
