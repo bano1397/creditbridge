@@ -42,12 +42,28 @@ async function copyTemplated(src, dest, vars) {
   }
 }
 
-async function headers(dir, network, extraConnect = []) {
+/**
+ * A desk's bridge page loads its scripts one after another, and the runtime opens that page
+ * twice per question with a 10-second limit. These headers make the browser fetch the scripts
+ * together and reuse them for 10 minutes. policy.json is not listed, so rules are always current.
+ */
+const BRIDGE_SCRIPTS = ["/runtime/action-bridge.js", "/runtime/action-transport.js", "/runtime/actions.js", "/runtime/form-actions.js", "/runtime/discovered-actions.js", "/runtime/trusted-types.js", "/runtime/web-crypto.js", "/bridge/bridge-actions.js", "/site-actions.js", "/js/desk-core.js", "/js/engine.js"];
+function bridgeHeaders() {
+  const keep = "  Cache-Control: public, max-age=600";
+  const link = `  Link: ${BRIDGE_SCRIPTS.map((s) => `<${s}>; rel=modulepreload`).join(", ")}`;
+  return ["/bridge/action-bridge.html", keep, link, "", "/bridge/action-bridge", keep, link, "", ...BRIDGE_SCRIPTS.flatMap((s) => [s, keep, ""])];
+}
+
+async function headers(dir, network, { bridge = false } = {}) {
   const cors = ["/agent-manifest.json", `/${network}.network.json`, "/links.json", "/agent-mcp.json", "/policy.json", "/.well-known/nsdeploy.json", "/.well-known/nsdeploy-agent.json", "/data/*"];
   const lines = [];
   for (const p of cors) lines.push(p, "  Access-Control-Allow-Origin: *", "");
   lines.push("/runtime/sandbox-worker.js", "  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'", "");
   lines.push("/*", "  X-Content-Type-Options: nosniff", "  Referrer-Policy: strict-origin-when-cross-origin", "");
+  if (bridge) {
+    for (const f of BRIDGE_SCRIPTS) await stat(path.join(dir, f)); // stops the build if a listed script is missing
+    lines.push(...bridgeHeaders());
+  }
   await writeFile(path.join(dir, "_headers"), lines.join("\n"));
 }
 
@@ -103,7 +119,7 @@ for (const d of config.desks) {
   await cp(FONTS, path.join(dir, "fonts"), { recursive: true });
   await cp(ENGINE, path.join(dir, "js/engine.js"));
   await cp(path.join(ROOT, `data/${d.slug}-policy.json`), path.join(dir, "policy.json"));
-  await headers(dir, network);
+  await headers(dir, network, { bridge: true });
 }
 
 // Planner

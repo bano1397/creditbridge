@@ -42,7 +42,7 @@ createServer(async (req, res) => {
     if (!file.startsWith(dir + path.sep)) throw new Error("outside");
     if (!(await stat(file)).isFile()) throw new Error("dir");
     headers["Content-Type"] = TYPES[path.extname(file)] || "application/octet-stream";
-    headers["Cache-Control"] = "no-store";
+    headers["Cache-Control"] ??= "no-store";
     res.writeHead(200, headers);
     res.end(req.method === "HEAD" ? undefined : await readFile(file));
   } catch {
