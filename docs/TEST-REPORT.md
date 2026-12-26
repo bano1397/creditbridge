@@ -10,6 +10,8 @@ Run on 26 December 2026, macOS, Node v24.23.0, Playwright 1.65.2 (Chromium), aga
 
 **After the "Try again" button was published the same evening**, on the hotspot: 22 of 25 live browser tests passed at first. The 3 failures were dropped connections while opening a page, and each passed when rerun (one needed two reruns). A full AI run then gave 57, 45 and 30, all matching, with 14 disagreements, in 35 seconds. The button was also used live with the real model after a simulated failure: only Larchfield was asked, and the other two answers stayed.
 
+**Connect with OpenRouter, 27 December:** the full sign-in was completed on the live site. OpenRouter sent the browser back, the one-time code was removed from the address, and the new key was saved with the free model. A run with that key gave 57, 45 and 30, all matching, with 14 disagreements, in 38 seconds.
+
 Before the redesign, the 12 browser and accessibility tests of that time were also run against the live sites with `CB_ENV=prod`: 12 of 12 passed. The official `check_partner` returned OK for all three live desks.
 
 After the redesign was published (22 December), `check_partner` again returned OK for all three live desks. On that day the live browser suite could not be completed, because the network reset Chrome's connections to `*.pages.dev`, including an address that is not ours. It passed in full on another network on 26 December (above).
@@ -154,5 +156,4 @@ These are single runs, not a reliability measurement.
 
 ## Not yet run
 
-- The full "Connect with OpenRouter" sign-in on the live site. The live runs used a pasted key.
 - Repeated live runs to measure reliability.
