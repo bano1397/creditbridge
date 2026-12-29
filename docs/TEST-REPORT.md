@@ -12,6 +12,8 @@ Run on 26 December 2026, macOS, Node v24.23.0, Playwright 1.65.2 (Chromium), aga
 
 **Connect with OpenRouter, 27 December:** the full sign-in was completed on the live site. OpenRouter sent the browser back, the one-time code was removed from the address, and the new key was saved with the free model. A run with that key gave 57, 45 and 30, all matching, with 14 disagreements, in 38 seconds.
 
+**29 December:** the official Stage 1 conformance script (`conformance/check_site.mjs`) passed on the planner and all three desks. It skipped its real model request, because no AI key was set. The 55 Node tests passed again (55 of 55).
+
 Before the redesign, the 12 browser and accessibility tests of that time were also run against the live sites with `CB_ENV=prod`: 12 of 12 passed. The official `check_partner` returned OK for all three live desks.
 
 After the redesign was published (22 December), `check_partner` again returned OK for all three live desks. On that day the live browser suite could not be completed, because the network reset Chrome's connections to `*.pages.dev`, including an address that is not ours. It passed in full on another network on 26 December (above).
